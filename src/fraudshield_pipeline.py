@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import stat
 import uuid
 from dataclasses import dataclass
 from hashlib import sha256
@@ -33,6 +35,21 @@ EXPECTED_ARTIFACTS = {
     "quality_report.json",
     "manifest.json",
 }
+
+
+def _remove_tree(path: Path, *, ignore_errors: bool = False) -> None:
+    def retry_readonly(function: Any, target: str, error: BaseException) -> None:
+        if os.name == "nt" and os.stat(target).st_file_attributes & stat.FILE_ATTRIBUTE_READONLY:
+            os.chmod(target, stat.S_IWRITE)
+            function(target)
+        else:
+            raise error
+
+    try:
+        shutil.rmtree(path, onexc=retry_readonly)
+    except OSError:
+        if not ignore_errors:
+            raise
 
 
 class PreparationError(RuntimeError):
@@ -390,7 +407,7 @@ def _recover_managed_backups(output: Path) -> None:
         _validate_managed_output(backup)
     if output.exists():
         for backup in backups:
-            shutil.rmtree(backup, ignore_errors=True)
+            _remove_tree(backup, ignore_errors=True)
         return
     if len(backups) != 1:
         raise PreparationError(
@@ -414,7 +431,7 @@ def _commit_staging(staging: Path, output: Path) -> None:
         raise
     else:
         if backup.exists():
-            shutil.rmtree(backup, ignore_errors=True)
+            _remove_tree(backup, ignore_errors=True)
 
 
 def run_preparation(settings: PrepareSettings) -> PreparationResult:
@@ -517,7 +534,10 @@ def run_preparation(settings: PrepareSettings) -> PreparationResult:
         }
         write_json(staging / "manifest.json", manifest)
 
-        shutil.rmtree(temp_directory, ignore_errors=True)
+        # Windows keeps spill files locked until the DuckDB connection closes.
+        connection.close()
+        connection = None
+        _remove_tree(temp_directory)
         actual_artifacts = {path.name for path in staging.iterdir() if path.is_file()}
         if actual_artifacts != EXPECTED_ARTIFACTS:
             raise PreparationError(
@@ -525,14 +545,12 @@ def run_preparation(settings: PrepareSettings) -> PreparationResult:
                 f"esperado={sorted(EXPECTED_ARTIFACTS)}, atual={sorted(actual_artifacts)}"
             )
 
-        connection.close()
-        connection = None
         _commit_staging(staging, settings.output)
         return PreparationResult(output=settings.output, run_id=run_id, report=report)
     except Exception:
         if connection is not None:
             connection.close()
         if staging.exists():
-            shutil.rmtree(staging, ignore_errors=True)
+            _remove_tree(staging, ignore_errors=True)
         raise
 
