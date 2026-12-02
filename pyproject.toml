@@ -10,7 +10,12 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "duckdb==1.5.5",
+    "joblib==1.5.3",
+    "numpy==2.4.1",
+    "pandas==3.0.0",
     "pydantic==2.13.5",
+    "scikit-learn==1.8.0",
+    "xgboost==3.1.2",
 ]
 
 [project.optional-dependencies]
@@ -21,6 +26,7 @@ dev = [
 
 [project.scripts]
 fraudshield-prepare = "fraudshield_prepare:main"
+fraudshield-train = "fraudshield_train:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -31,6 +37,7 @@ py-modules = [
     "fraudshield_prepare",
     "fraudshield_report",
     "fraudshield_settings",
+    "fraudshield_train",
 ]
 
 [tool.pytest.ini_options]
