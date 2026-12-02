@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import os
+import stat
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -8,11 +10,25 @@ import duckdb
 import pytest
 
 from fraudshield_events import transaction_event_from_flat_row
-from fraudshield_pipeline import DataValidationError, PreparationError, run_preparation
+from fraudshield_pipeline import (
+    DataValidationError,
+    PreparationError,
+    _remove_tree,
+    run_preparation,
+)
 from fraudshield_report import sha256_file
 from fraudshield_settings import PrepareSettings
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows read-only directory attributes")
+def test_cleanup_removes_readonly_spill_directory(tmp_path: Path) -> None:
+    spill = tmp_path / "duckdb_tmp"
+    spill.mkdir()
+    spill.chmod(stat.S_IREAD)
+    _remove_tree(spill)
+    assert not spill.exists()
 
 
 def _settings(output: Path, transactions: Path | None = None) -> PrepareSettings:
