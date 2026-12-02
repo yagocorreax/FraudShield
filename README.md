@@ -99,8 +99,8 @@ CSV de transações + CSV de identidade
 → relatório de qualidade e manifesto com hashes
 ```
 
-O fluxo sintético está coberto por testes automatizados. A execução com o
-dataset completo do IEEE-CIS permanece pendente.
+O fluxo sintético está coberto por testes automatizados. O dataset IEEE-CIS
+foi preparado e usado no treinamento M2; os resultados estão em `data/artifacts/m2/validation_metrics.json` (artefatos locais ignorados pelo Git). O XGBoost obteve average precision de 0,5761 na validação e 0,5136 no teste final bloqueado. No limiar escolhido na validação (0,7838), a precisão no teste foi 0,6597 e o recall, 0,3992. A aceitação do limiar para o negócio ainda depende de uma meta de custo ou capacidade de alertas.
 
 ## Executando o primeiro marco
 
@@ -134,7 +134,29 @@ diretamente.
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-### 3. Executar a demonstração sintética
+### 3. Treinar os modelos do M2
+
+Com os recortes IEEE-CIS preparados, o comando abaixo ajusta o baseline e o
+XGBoost usando apenas `train.parquet`, usa `validation.parquet` para early
+stopping, seleção do modelo e limiar, e grava os artefatos em um diretório
+ignorado pelo Git. O teste é lido somente depois do bloqueio do modelo, para a
+avaliação final com `test_labels.parquet`:
+
+```powershell
+.\.venv\Scripts\python.exe -m fraudshield_train `
+  --train data/prepared/ieee-cis/train.parquet `
+  --validation data/prepared/ieee-cis/validation.parquet `
+  --test data/prepared/ieee-cis/test.parquet `
+  --test-labels data/prepared/ieee-cis/test_labels.parquet `
+  --output data/artifacts/m2 `
+  --threads 2
+```
+
+O treinamento exclui `TransactionID`, `isFraud`, `TransactionDT` e metadados
+de replay, persiste a allowlist ordenada e seu hash, e grava os modelos em
+`baseline.joblib` e `xgboost.joblib`, além de `validation_metrics.json`.
+
+### 4. Executar a demonstração sintética
 
 ```powershell
 .\.venv\Scripts\python.exe -m fraudshield_prepare `
@@ -193,10 +215,8 @@ usado no treinamento e na inferência em streaming.
 
 ## Roadmap
 
-- [ ] **M1 — Ambiente e dados:** a base sintética e os contratos estão prontos;
-  falta executar o dataset IEEE-CIS e registrar o relatório real de qualidade.
-- [ ] **M2 — Modelo:** treinar baseline e XGBoost, selecionar limiares e
-  versionar o pipeline e suas métricas.
+- [x] **M1 - Ambiente e dados:** dataset sintético e IEEE-CIS preparados, com recortes temporais, relatório de qualidade e manifesto.
+- [x] **M2 - Modelo:** baseline e XGBoost treinados; modelo e limiar escolhidos na validação e avaliados uma vez no teste bloqueado. A aceitação do limiar para o negócio ainda depende de uma meta de custo ou capacidade de alertas.
 - [ ] **M3 — Streaming:** executar Kafka, replay, scoring e sink Parquet
   local com 1.000 eventos, incluindo testes de repetição e reinício.
 - [ ] **M4 — Objetos e pipeline de logs:** integrar SeaweedFS e implementar
