@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta, timezone
 import pytest
 from pydantic import ValidationError
 
-from fraudshield_contracts import Decision, FraudDecision, TransactionEvent
+from fraudshield_contracts import Decision, FraudDecision, TransactionEvent, classify_score
 
 
 def test_transaction_event_accepts_features_without_label() -> None:
@@ -95,4 +95,25 @@ def test_fraud_decision_rejects_score_outside_probability(score: float) -> None:
             decision=Decision.REVIEW,
             processed_at=datetime(2026, 10, 27, 18, 0, tzinfo=UTC),
         )
+
+
+@pytest.mark.parametrize(
+    ("score", "expected"),
+    [
+        (0.0, Decision.APPROVE),
+        (0.499999, Decision.APPROVE),
+        (0.5, Decision.REVIEW),
+        (0.783999, Decision.REVIEW),
+        (0.784, Decision.BLOCK),
+        (1.0, Decision.BLOCK),
+    ],
+)
+def test_score_policy(score: float, expected: Decision) -> None:
+    assert classify_score(score) == expected
+
+
+@pytest.mark.parametrize("score", [-0.001, 1.001])
+def test_score_policy_rejects_invalid_scores(score: float) -> None:
+    with pytest.raises(ValueError, match="entre 0 e 1"):
+        classify_score(score)
 
