@@ -1,11 +1,11 @@
-[build-system]
+﻿[build-system]
 requires = ["setuptools==80.9.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "fraudshield"
 version = "0.1.0"
-description = "POC local de detecção de fraudes orientada a eventos."
+description = "POC local de detecÃ§Ã£o de fraudes orientada a eventos."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
@@ -14,6 +14,10 @@ dependencies = [
     "numpy==2.4.1",
     "pandas==3.0.0",
     "pydantic==2.13.5",
+    "confluent-kafka==2.16.2",
+    "pyarrow==23.0.1",
+    "boto3==1.42.30",
+    "prometheus-client==0.23.1",
     "scikit-learn==1.8.0",
     "xgboost==3.1.2",
 ]
@@ -36,8 +40,11 @@ py-modules = [
     "fraudshield_pipeline",
     "fraudshield_prepare",
     "fraudshield_report",
+    "fraudshield_scoring",
+    "fraudshield_stream",
     "fraudshield_settings",
     "fraudshield_train",
+    "fraudshield_log_pipeline",
 ]
 
 [tool.pytest.ini_options]
@@ -51,4 +58,6 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["B", "E", "F", "I", "RUF", "UP"]
+
+
 
