@@ -30,6 +30,21 @@ class Decision(StrEnum):
     BLOCK = "BLOCK"
 
 
+REVIEW_THRESHOLD = 0.50
+BLOCK_THRESHOLD = 0.784
+
+
+def classify_score(fraud_score: float) -> Decision:
+    """Map a fraud score to the configured decision band."""
+    if not 0.0 <= fraud_score <= 1.0:
+        raise ValueError("fraud_score precisa estar entre 0 e 1")
+    if fraud_score >= BLOCK_THRESHOLD:
+        return Decision.BLOCK
+    if fraud_score >= REVIEW_THRESHOLD:
+        return Decision.REVIEW
+    return Decision.APPROVE
+
+
 class TransactionEvent(BaseModel):
     """Evento enviado ao tópico ``transactions.raw``."""
 
