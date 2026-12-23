@@ -1,4 +1,4 @@
-"""Kafka scoring worker with an idempotent local Parquet decision sink."""
+﻿"""Kafka scoring worker with an idempotent local Parquet decision sink."""
 
 from __future__ import annotations
 
@@ -47,6 +47,7 @@ EVENT_LATENCY = Histogram("fraudshield_event_processing_seconds", "End-to-end pr
 
 class KafkaScoringWorker:
     def __init__(self, bootstrap_servers: str, model_path: Path, sink_path: Path) -> None:
+        start_http_server(8000)
         self.consumer = Consumer({"bootstrap.servers": bootstrap_servers, "group.id": "fraudshield-scoring", "enable.auto.commit": False, "auto.offset.reset": "earliest"})
         self.consumer.subscribe(["transactions.raw"])
         self.producer = Producer({"bootstrap.servers": bootstrap_servers, "enable.idempotence": True})
@@ -85,4 +86,6 @@ class KafkaScoringWorker:
 
     def close(self) -> None:
         self.consumer.close()
+
+
 
