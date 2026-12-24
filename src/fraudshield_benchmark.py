@@ -63,7 +63,7 @@ def main() -> None:
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--expected", type=int, required=True)
     parser.add_argument(
-        "--sink-dir", type=Path, default=Path("data/artifacts/m3/decisions_batches")
+        "--sink-dir", type=Path, default=Path("data/artifacts/m3/tabformer_decisions")
     )
     parser.add_argument("--report-dir", type=Path, default=Path("data/artifacts/m5"))
     parser.add_argument("--timeout-seconds", type=int, default=3600)
