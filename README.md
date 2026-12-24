@@ -10,28 +10,6 @@ plataforma Alexandria, do Nubank. O fluxo combina preparação de dados, treinam
 temporal de um modelo XGBoost, replay em Kafka, decisão em lote, persistência
 idempotente e observabilidade com Prometheus e Grafana.
 
-## Dataset e modelo atuais
-
-O dataset ativo é o [IBM TabFormer](https://github.com/IBM-Labs/TabFormer),
-disponível localmente em `data/input/tabformer/card_transaction.v1.csv`. O
-arquivo contém 24.386.900 transações sintéticas, 29.757 fraudes e 15 colunas.
-O preparo ordena os registros no tempo, converte `Is Fraud?` para `isFraud`,
-cria IDs estáveis e mantém o rótulo fora das features de inferência.
-
-A divisão temporal atual usa 5 milhões de linhas para treino, 5 milhões para
-validação e 14.386.900 para teste/replay. O teste fica separado da calibração
-dos limiares. Os registros são distintos entre os recortes, embora usuários e
-cartões possam aparecer em mais de um período.
-
-O modelo atual é XGBoost v3 (`xgboost-v3-tabformer`). Na validação, obteve
-PR-AUC 0,6599. No holdout temporal de 14.386.900 linhas, PR-AUC foi 0,4828.
-A política M7 limita alertas a cerca de 2% na validação e escolhe o limiar de
-BLOCK com alvo de precision de 95% na validação. No teste temporal, BLOCK teve
-90,6% de precision; esse resultado mostra que o alvo não é uma garantia fora
-do período de calibração. Relatórios detalhados estão em
-[`evidence/tabformer/`](evidence/tabformer/) e o procedimento atual em
-[`docs/runbook.md`](docs/runbook.md).
-
 ## Arquitetura atual
 
 ```mermaid
