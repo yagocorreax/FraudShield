@@ -1,0 +1,435 @@
+{
+  "created_at_utc": "2026-12-24T17:17:31.835566+00:00",
+  "model_version": "xgboost-v3-tabformer",
+  "feature_schema_hash": "99350786e92dde76d72e94c5ba876b29029a243a3f1dfefb73ed446eade137a0",
+  "split": "validation",
+  "rows": 5000000,
+  "fraud_rows": 8480,
+  "fraud_rate": 0.001696,
+  "pr_auc": 0.6598819891459795,
+  "test_used_for_policy_selection": false,
+  "current_policy": {
+    "review_threshold": 0.27628910541534424,
+    "block_threshold": 0.9772551655769348,
+    "alert_rate": 0.1000002,
+    "alert_precision": 0.014067971864056271,
+    "alert_recall": 0.8294811320754717,
+    "alert_f1": 0.027666717143806748,
+    "block_precision": 0.9692965410027206,
+    "block_recall": 0.5882075471698113,
+    "decisions": {
+      "APPROVE": {
+        "total": 4499999,
+        "fraud": 1446,
+        "legitimate": 4498553
+      },
+      "REVIEW": {
+        "total": 494855,
+        "fraud": 2046,
+        "legitimate": 492809
+      },
+      "BLOCK": {
+        "total": 5146,
+        "fraud": 4988,
+        "legitimate": 158
+      }
+    }
+  },
+  "candidates": [
+    {
+      "review_budget": 0.02,
+      "block_precision_target": 0.9,
+      "feasible": true,
+      "review_threshold": 0.5479751229286194,
+      "block_threshold": 0.9603650569915771,
+      "alert_rate": 0.02,
+      "alert_precision": 0.0637,
+      "alert_recall": 0.7511792452830188,
+      "alert_f1": 0.11744100294985252,
+      "block_precision": 0.9000356379187455,
+      "block_recall": 0.5956367924528302,
+      "decisions": {
+        "APPROVE": {
+          "total": 4900000,
+          "fraud": 2110,
+          "legitimate": 4897890
+        },
+        "REVIEW": {
+          "total": 94388,
+          "fraud": 1319,
+          "legitimate": 93069
+        },
+        "BLOCK": {
+          "total": 5612,
+          "fraud": 5051,
+          "legitimate": 561
+        }
+      }
+    },
+    {
+      "review_budget": 0.02,
+      "block_precision_target": 0.95,
+      "feasible": true,
+      "review_threshold": 0.5479751229286194,
+      "block_threshold": 0.9739598631858826,
+      "alert_rate": 0.02,
+      "alert_precision": 0.0637,
+      "alert_recall": 0.7511792452830188,
+      "alert_f1": 0.11744100294985252,
+      "block_precision": 0.9505025602124028,
+      "block_recall": 0.5910377358490566,
+      "decisions": {
+        "APPROVE": {
+          "total": 4900000,
+          "fraud": 2110,
+          "legitimate": 4897890
+        },
+        "REVIEW": {
+          "total": 94727,
+          "fraud": 1358,
+          "legitimate": 93369
+        },
+        "BLOCK": {
+          "total": 5273,
+          "fraud": 5012,
+          "legitimate": 261
+        }
+      }
+    },
+    {
+      "review_budget": 0.02,
+      "block_precision_target": 0.98,
+      "feasible": true,
+      "review_threshold": 0.5479751229286194,
+      "block_threshold": 0.9803605675697327,
+      "alert_rate": 0.02,
+      "alert_precision": 0.0637,
+      "alert_recall": 0.7511792452830188,
+      "alert_f1": 0.11744100294985252,
+      "block_precision": 0.9801364365971108,
+      "block_recall": 0.5760613207547169,
+      "decisions": {
+        "APPROVE": {
+          "total": 4900000,
+          "fraud": 2110,
+          "legitimate": 4897890
+        },
+        "REVIEW": {
+          "total": 95016,
+          "fraud": 1485,
+          "legitimate": 93531
+        },
+        "BLOCK": {
+          "total": 4984,
+          "fraud": 4885,
+          "legitimate": 99
+        }
+      }
+    },
+    {
+      "review_budget": 0.05,
+      "block_precision_target": 0.9,
+      "feasible": true,
+      "review_threshold": 0.3810270428657532,
+      "block_threshold": 0.9603650569915771,
+      "alert_rate": 0.0500002,
+      "alert_precision": 0.02691189235243059,
+      "alert_recall": 0.7933962264150943,
+      "alert_f1": 0.0520579849195879,
+      "block_precision": 0.9000356379187455,
+      "block_recall": 0.5956367924528302,
+      "decisions": {
+        "APPROVE": {
+          "total": 4749999,
+          "fraud": 1752,
+          "legitimate": 4748247
+        },
+        "REVIEW": {
+          "total": 244389,
+          "fraud": 1677,
+          "legitimate": 242712
+        },
+        "BLOCK": {
+          "total": 5612,
+          "fraud": 5051,
+          "legitimate": 561
+        }
+      }
+    },
+    {
+      "review_budget": 0.05,
+      "block_precision_target": 0.95,
+      "feasible": true,
+      "review_threshold": 0.3810270428657532,
+      "block_threshold": 0.9739598631858826,
+      "alert_rate": 0.0500002,
+      "alert_precision": 0.02691189235243059,
+      "alert_recall": 0.7933962264150943,
+      "alert_f1": 0.0520579849195879,
+      "block_precision": 0.9505025602124028,
+      "block_recall": 0.5910377358490566,
+      "decisions": {
+        "APPROVE": {
+          "total": 4749999,
+          "fraud": 1752,
+          "legitimate": 4748247
+        },
+        "REVIEW": {
+          "total": 244728,
+          "fraud": 1716,
+          "legitimate": 243012
+        },
+        "BLOCK": {
+          "total": 5273,
+          "fraud": 5012,
+          "legitimate": 261
+        }
+      }
+    },
+    {
+      "review_budget": 0.05,
+      "block_precision_target": 0.98,
+      "feasible": true,
+      "review_threshold": 0.3810270428657532,
+      "block_threshold": 0.9803605675697327,
+      "alert_rate": 0.0500002,
+      "alert_precision": 0.02691189235243059,
+      "alert_recall": 0.7933962264150943,
+      "alert_f1": 0.0520579849195879,
+      "block_precision": 0.9801364365971108,
+      "block_recall": 0.5760613207547169,
+      "decisions": {
+        "APPROVE": {
+          "total": 4749999,
+          "fraud": 1752,
+          "legitimate": 4748247
+        },
+        "REVIEW": {
+          "total": 245017,
+          "fraud": 1843,
+          "legitimate": 243174
+        },
+        "BLOCK": {
+          "total": 4984,
+          "fraud": 4885,
+          "legitimate": 99
+        }
+      }
+    },
+    {
+      "review_budget": 0.1,
+      "block_precision_target": 0.9,
+      "feasible": true,
+      "review_threshold": 0.27628910541534424,
+      "block_threshold": 0.9603650569915771,
+      "alert_rate": 0.1000002,
+      "alert_precision": 0.014067971864056271,
+      "alert_recall": 0.8294811320754717,
+      "alert_f1": 0.027666717143806748,
+      "block_precision": 0.9000356379187455,
+      "block_recall": 0.5956367924528302,
+      "decisions": {
+        "APPROVE": {
+          "total": 4499999,
+          "fraud": 1446,
+          "legitimate": 4498553
+        },
+        "REVIEW": {
+          "total": 494389,
+          "fraud": 1983,
+          "legitimate": 492406
+        },
+        "BLOCK": {
+          "total": 5612,
+          "fraud": 5051,
+          "legitimate": 561
+        }
+      }
+    },
+    {
+      "review_budget": 0.1,
+      "block_precision_target": 0.95,
+      "feasible": true,
+      "review_threshold": 0.27628910541534424,
+      "block_threshold": 0.9739598631858826,
+      "alert_rate": 0.1000002,
+      "alert_precision": 0.014067971864056271,
+      "alert_recall": 0.8294811320754717,
+      "alert_f1": 0.027666717143806748,
+      "block_precision": 0.9505025602124028,
+      "block_recall": 0.5910377358490566,
+      "decisions": {
+        "APPROVE": {
+          "total": 4499999,
+          "fraud": 1446,
+          "legitimate": 4498553
+        },
+        "REVIEW": {
+          "total": 494728,
+          "fraud": 2022,
+          "legitimate": 492706
+        },
+        "BLOCK": {
+          "total": 5273,
+          "fraud": 5012,
+          "legitimate": 261
+        }
+      }
+    },
+    {
+      "review_budget": 0.1,
+      "block_precision_target": 0.98,
+      "feasible": true,
+      "review_threshold": 0.27628910541534424,
+      "block_threshold": 0.9803605675697327,
+      "alert_rate": 0.1000002,
+      "alert_precision": 0.014067971864056271,
+      "alert_recall": 0.8294811320754717,
+      "alert_f1": 0.027666717143806748,
+      "block_precision": 0.9801364365971108,
+      "block_recall": 0.5760613207547169,
+      "decisions": {
+        "APPROVE": {
+          "total": 4499999,
+          "fraud": 1446,
+          "legitimate": 4498553
+        },
+        "REVIEW": {
+          "total": 495017,
+          "fraud": 2149,
+          "legitimate": 492868
+        },
+        "BLOCK": {
+          "total": 4984,
+          "fraud": 4885,
+          "legitimate": 99
+        }
+      }
+    },
+    {
+      "review_budget": 0.15,
+      "block_precision_target": 0.9,
+      "feasible": true,
+      "review_threshold": 0.2231285274028778,
+      "block_threshold": 0.9603650569915771,
+      "alert_rate": 0.1500004,
+      "alert_precision": 0.00960797437873499,
+      "alert_recall": 0.8497641509433962,
+      "alert_f1": 0.019001110112039574,
+      "block_precision": 0.9000356379187455,
+      "block_recall": 0.5956367924528302,
+      "decisions": {
+        "APPROVE": {
+          "total": 4249998,
+          "fraud": 1274,
+          "legitimate": 4248724
+        },
+        "REVIEW": {
+          "total": 744390,
+          "fraud": 2155,
+          "legitimate": 742235
+        },
+        "BLOCK": {
+          "total": 5612,
+          "fraud": 5051,
+          "legitimate": 561
+        }
+      }
+    },
+    {
+      "review_budget": 0.15,
+      "block_precision_target": 0.95,
+      "feasible": true,
+      "review_threshold": 0.2231285274028778,
+      "block_threshold": 0.9739598631858826,
+      "alert_rate": 0.1500004,
+      "alert_precision": 0.00960797437873499,
+      "alert_recall": 0.8497641509433962,
+      "alert_f1": 0.019001110112039574,
+      "block_precision": 0.9505025602124028,
+      "block_recall": 0.5910377358490566,
+      "decisions": {
+        "APPROVE": {
+          "total": 4249998,
+          "fraud": 1274,
+          "legitimate": 4248724
+        },
+        "REVIEW": {
+          "total": 744729,
+          "fraud": 2194,
+          "legitimate": 742535
+        },
+        "BLOCK": {
+          "total": 5273,
+          "fraud": 5012,
+          "legitimate": 261
+        }
+      }
+    },
+    {
+      "review_budget": 0.15,
+      "block_precision_target": 0.98,
+      "feasible": true,
+      "review_threshold": 0.2231285274028778,
+      "block_threshold": 0.9803605675697327,
+      "alert_rate": 0.1500004,
+      "alert_precision": 0.00960797437873499,
+      "alert_recall": 0.8497641509433962,
+      "alert_f1": 0.019001110112039574,
+      "block_precision": 0.9801364365971108,
+      "block_recall": 0.5760613207547169,
+      "decisions": {
+        "APPROVE": {
+          "total": 4249998,
+          "fraud": 1274,
+          "legitimate": 4248724
+        },
+        "REVIEW": {
+          "total": 745018,
+          "fraud": 2321,
+          "legitimate": 742697
+        },
+        "BLOCK": {
+          "total": 4984,
+          "fraud": 4885,
+          "legitimate": 99
+        }
+      }
+    }
+  ],
+  "selected_candidate": {
+    "model_version": "xgboost-v3-tabformer",
+    "feature_schema_hash": "99350786e92dde76d72e94c5ba876b29029a243a3f1dfefb73ed446eade137a0",
+    "review_threshold": 0.5479751229286194,
+    "block_threshold": 0.9739598631858826,
+    "policy_selection_split": "validation",
+    "review_budget_fraction": 0.02,
+    "block_precision_target": 0.95,
+    "block_selection": "maximum_validation_recall_at_precision_target",
+    "validation_metrics": {
+      "alert_rate": 0.02,
+      "alert_precision": 0.0637,
+      "alert_recall": 0.7511792452830188,
+      "alert_f1": 0.11744100294985252,
+      "block_precision": 0.9505025602124028,
+      "block_recall": 0.5910377358490566,
+      "decisions": {
+        "APPROVE": {
+          "total": 4900000,
+          "fraud": 2110,
+          "legitimate": 4897890
+        },
+        "REVIEW": {
+          "total": 94727,
+          "fraud": 1358,
+          "legitimate": 93369
+        },
+        "BLOCK": {
+          "total": 5273,
+          "fraud": 5012,
+          "legitimate": 261
+        }
+      }
+    }
+  }
+}
