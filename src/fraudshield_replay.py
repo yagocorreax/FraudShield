@@ -15,15 +15,13 @@ from uuid import uuid4
 import pyarrow.parquet as pq
 from confluent_kafka import Producer
 
-from fraudshield_events import transaction_event_from_flat_row
-
 
 def replay(
     source: Path,
     bootstrap_servers: str,
     count: int,
     run_id: str,
-    batch_size: int = 500,
+    batch_size: int = 10_000,
 ) -> dict[str, object]:
     parquet = pq.ParquetFile(source)
     if parquet.metadata.num_rows == 0:
@@ -41,22 +39,42 @@ def replay(
 
     started = time.perf_counter()
     sent = 0
+    last_flushed = 0
     cycle = 0
     while sent < count:
         for batch in parquet.iter_batches(batch_size=batch_size):
             for row in batch.to_pylist():
                 if sent >= count:
                     break
+                # Replay Parquet is a trusted output of the preparation pipeline.
+                # Build the wire contract directly to avoid a Pydantic model per row.
+                metadata = {
+                    "schema_version",
+                    "transaction_id",
+                    "source_transaction_dt",
+                    "run_id",
+                    "correlation_id",
+                }
                 row["transaction_id"] = f"{row['transaction_id']}-{cycle}"
                 row["correlation_id"] = f"{row['correlation_id']}-{cycle}"
                 row["run_id"] = run_id
-                event = transaction_event_from_flat_row(row, replay_sent_at=datetime.now(UTC))
+                payload = {
+                    "schema_version": row["schema_version"],
+                    "transaction_id": row["transaction_id"],
+                    "source_transaction_dt": int(row["source_transaction_dt"]),
+                    "replay_sent_at": datetime.now(UTC).isoformat(),
+                    "correlation_id": row["correlation_id"],
+                    "run_id": run_id,
+                    "features": {
+                        name: value for name, value in row.items() if name not in metadata
+                    },
+                }
                 while True:
                     try:
                         producer.produce(
                             "transactions.raw",
-                            key=event.transaction_id,
-                            value=event.model_dump_json(),
+                            key=payload["transaction_id"],
+                            value=json.dumps(payload, separators=(",", ":")),
                             on_delivery=delivery,
                         )
                         break
@@ -64,14 +82,18 @@ def replay(
                         producer.poll(1)
                 sent += 1
                 producer.poll(0)
-            if producer.flush(60):
-                raise RuntimeError("timed out publishing replay batch")
+            if sent - last_flushed >= batch_size:
+                if producer.flush(60):
+                    raise RuntimeError("timed out publishing replay batch")
+                last_flushed = sent
             if failures:
                 raise RuntimeError(f"Kafka delivery failed: {failures[:3]}")
             if sent >= count:
                 break
         cycle += 1
 
+    if producer.flush(60):
+        raise RuntimeError("timed out publishing final replay batch")
     duration = time.perf_counter() - started
     if delivered != count:
         raise RuntimeError(f"delivered {delivered} of {count} events")
@@ -103,7 +125,7 @@ def main() -> None:
     )
     parser.add_argument("--bootstrap-servers", default="localhost:9092")
     parser.add_argument("--events", type=int, required=True)
-    parser.add_argument("--batch-size", type=int, default=500)
+    parser.add_argument("--batch-size", type=int, default=10_000)
     parser.add_argument("--run-id", default=f"m5-{uuid4().hex}")
     parser.add_argument("--report-dir", type=Path, default=Path("data/artifacts/m5"))
     args = parser.parse_args()
