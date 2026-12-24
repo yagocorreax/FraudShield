@@ -7,11 +7,12 @@
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_LISTENERS: PLAINTEXT_HOST://:9092,PLAINTEXT://:29092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT_HOST://localhost:9092,PLAINTEXT://kafka:29092
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
@@ -50,11 +51,34 @@
       AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-fraudshield}
       AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-fraudshield-secret}
     profiles: [logs]
+  scoring-worker:
+    build: .
+    depends_on:
+      - kafka
+    command:
+      - python
+      - -m
+      - fraudshield_worker
+      - --bootstrap-servers
+      - kafka:29092
+      - --model
+      - /app/data/artifacts/m2/xgboost_v2.joblib
+      - --sink-dir
+      - /app/data/artifacts/m3/decisions_batches
+    volumes:
+      - ./data/artifacts:/app/data/artifacts
+      - ./src:/app/src:ro
+    environment:
+      PYTHONPATH: /app/src
+    ports:
+      - "8000:8000"
   prometheus:
     image: prom/prometheus:v3.1.0
     ports: ["9090:9090"]
     volumes:
       - ./config/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - scoring-worker
   grafana:
     image: grafana/grafana:11.5.0
     ports: ["3000:3000"]
