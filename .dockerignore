@@ -1,0 +1,9 @@
+.git
+.venv
+data
+evidence
+tests
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
