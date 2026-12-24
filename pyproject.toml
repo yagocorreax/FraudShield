@@ -1,4 +1,4 @@
-﻿[build-system]
+[build-system]
 requires = ["setuptools==80.9.0"]
 build-backend = "setuptools.build_meta"
 
@@ -31,6 +31,11 @@ dev = [
 [project.scripts]
 fraudshield-prepare = "fraudshield_prepare:main"
 fraudshield-train = "fraudshield_train:main"
+fraudshield-replay = "fraudshield_replay:main"
+fraudshield-worker = "fraudshield_worker:main"
+fraudshield-benchmark = "fraudshield_benchmark:main"
+fraudshield-experiment = "fraudshield_experiment:main"
+fraudshield-model-evaluation = "fraudshield_model_evaluation:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -45,6 +50,11 @@ py-modules = [
     "fraudshield_settings",
     "fraudshield_train",
     "fraudshield_log_pipeline",
+    "fraudshield_replay",
+    "fraudshield_worker",
+    "fraudshield_benchmark",
+    "fraudshield_experiment",
+    "fraudshield_model_evaluation",
 ]
 
 [tool.pytest.ini_options]
