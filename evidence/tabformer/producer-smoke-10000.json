@@ -1,0 +1,15 @@
+{
+  "run_id": "tabformer-smoke-10000",
+  "source": "C:\\Users\\Win 11\\OneDrive\\Documentos\\GitHub\\FraudShield\\data\\prepared\\tabformer\\replay.parquet",
+  "source_sha256": "37a87e2b01daf82dc14250534c3b8aba02ae13f137160db9dcfb2f2835fa0b2b",
+  "source_rows": 14386900,
+  "events_requested": 10000,
+  "events_delivered": 10000,
+  "duration_seconds": 0.3310066000558436,
+  "producer_events_per_second": 30210.877965312222,
+  "batch_size": 10000,
+  "bootstrap_servers": "localhost:9092",
+  "created_at_utc": "2026-12-24T14:03:05.036044+00:00",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0"
+}
