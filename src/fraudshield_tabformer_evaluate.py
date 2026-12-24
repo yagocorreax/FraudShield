@@ -13,9 +13,19 @@ import pyarrow.parquet as pq
 from sklearn.metrics import average_precision_score, precision_score, recall_score
 
 
-def evaluate(model_path: Path, test_path: Path, output: Path) -> dict[str, object]:
+def evaluate(
+    model_path: Path,
+    test_path: Path,
+    output: Path,
+    policy_path: Path | None = None,
+) -> dict[str, object]:
     model = joblib.load(model_path)
-    policy = json.loads(model_path.with_suffix(".policy.json").read_text(encoding="utf-8"))
+    selected_policy_path = policy_path or model_path.with_suffix(".policy.json")
+    policy = json.loads(selected_policy_path.read_text(encoding="utf-8"))
+    if policy.get("model_version") != model.name:
+        raise ValueError("policy model_version does not match the model")
+    if policy.get("feature_schema_hash") != model.feature_schema_hash:
+        raise ValueError("policy feature schema does not match the model")
     parquet = pq.ParquetFile(test_path)
     labels_parts: list[np.ndarray] = []
     scores_parts: list[np.ndarray] = []
@@ -49,6 +59,8 @@ def evaluate(model_path: Path, test_path: Path, output: Path) -> dict[str, objec
         "pr_auc": float(average_precision_score(labels, scores)),
         "review_threshold": review,
         "block_threshold": block,
+        "review_budget_fraction": policy.get("review_budget_fraction"),
+        "block_precision_target": policy.get("block_precision_target"),
         "decisions": groups,
         "block_precision": float(precision_score(labels, block_mask, zero_division=0)),
         "block_recall": float(recall_score(labels, block_mask, zero_division=0)),
@@ -70,8 +82,13 @@ def main() -> None:
     parser.add_argument(
         "--output", type=Path, default=Path("data/artifacts/m2/tabformer_test_evaluation.json")
     )
+    parser.add_argument(
+        "--policy",
+        type=Path,
+        help="candidate policy to evaluate without replacing the active policy",
+    )
     args = parser.parse_args()
-    print(json.dumps(evaluate(args.model, args.test, args.output), indent=2))
+    print(json.dumps(evaluate(args.model, args.test, args.output, args.policy), indent=2))
 
 
 if __name__ == "__main__":
