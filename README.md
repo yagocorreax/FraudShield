@@ -3,6 +3,17 @@
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![Kafka](https://img.shields.io/badge/Apache%20Kafka-KRaft-231F20?logo=apachekafka&logoColor=white)
+![XGBoost](https://img.shields.io/badge/XGBoost-ML-EC6B23?logo=xgboost&logoColor=white)
+![scikit--learn](https://img.shields.io/badge/scikit--learn-ML-F7931E?logo=scikitlearn&logoColor=white)
+![DuckDB](https://img.shields.io/badge/DuckDB-Analytics-FFF000?logo=duckdb&logoColor=black)
+![Apache Parquet](https://img.shields.io/badge/Apache%20Parquet-Columnar-50ABF1)
+![SQLite](https://img.shields.io/badge/SQLite-Index-003B57?logo=sqlite&logoColor=white)
+![SeaweedFS](https://img.shields.io/badge/SeaweedFS-S3%20storage-55A44E)
+![ElasticMQ](https://img.shields.io/badge/ElasticMQ-SQS%20queue-5C4EE5)
+![Fluent Bit](https://img.shields.io/badge/Fluent%20Bit-Logging-49BDA5?logo=fluentbit&logoColor=white)
+![Prometheus](https://img.shields.io/badge/Prometheus-Metrics-E6522C?logo=prometheus&logoColor=white)
+![Grafana](https://img.shields.io/badge/Grafana-Dashboard-F46800?logo=grafana&logoColor=white)
+![pytest](https://img.shields.io/badge/pytest-Tests-0A9EDC?logo=pytest&logoColor=white)
 
 FraudShield é uma plataforma para detecção de fraudes em
 transações via streaming combinada ao componente de logs usa ideias de auditoria e observabilidade inspirada à
