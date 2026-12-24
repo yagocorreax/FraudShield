@@ -129,6 +129,44 @@ A coluna `isFraud` será mantida fora das features e dos eventos de inferência.
 As métricas previstas incluem PR-AUC, precision, recall, matriz de confusão e
 desempenho por janela temporal.
 
+### Expansão com IBM TabFormer
+
+O dataset TabFormer está disponível localmente em
+`data/input/tabformer/card_transaction.v1.csv`. É um conjunto sintético com
+24.386.900 linhas, 29.757 fraudes e 15 colunas. O preparo ordena por timestamp
+de calendário e depois por usuário/cartão, mapeia `Is Fraud?` (`Yes`/`No`) para
+`isFraud` (`1`/`0`) e cria IDs sequenciais estáveis para os eventos. A divisão
+temporal atual usa 5 milhões para treino, 5 milhões para validação e 14.386.900
+para teste/replay; os rótulos ficam em `test_labels.parquet`, fora do replay.
+
+```powershell
+python -m fraudshield_tabformer_prepare --threads 4 --memory-limit 8GB
+python -m fraudshield_tabformer_train --threads 4 --estimators 500 --early-stopping-rounds 40
+python -m fraudshield_tabformer_evaluate
+```
+
+O preparo materializa a ordenação em Parquet e grava os recortes sem manter a
+tabela inteira em memória do Python. O trainer usa codificação ordinal fixa
+ajustada no treino para campos categóricos de alta cardinalidade, evitando
+one-hot de milhares de colunas. As janelas de treino e validação têm
+prevalências distintas (0,104% e 0,170%); isso deve ser considerado ao escolher
+pesos e limiares. Os registros são distintos, mas compartilham usuários e
+cartões entre períodos. Para replay, o publicador monta o contrato JSON direto
+das linhas confiáveis do Parquet e envia em lotes maiores, reduzindo validação
+por evento e sincronizações frequentes com Kafka.
+
+O XGBoost v3 terminou 74 iterações, com PR-AUC 0,6599 na validação. No teste
+temporal de 14.386.900 linhas, obteve PR-AUC 0,4828. `BLOCK` teve precision
+94,3% e recall 44,2%; `REVIEW` + `BLOCK` alcançaram recall 68,5% e precision
+0,77%. O limite de revisão selecionado na validação gera uma fila grande nesse
+recorte e precisa ser calibrado para capacidade operacional real.
+
+O worker local está configurado para o v3 e lote de 1.000. Um smoke de 10 mil
+eventos persistiu 10 mil decisões e atingiu 2.320 decisões/s, com latência p50
+de 2,00 s e p95 de 4,22 s. O replay integral de 14.386.900 eventos aguarda a
+troca do índice de deduplicação em RAM por um índice persistente em disco. As
+evidências estão em `evidence/tabformer/`.
+
 ## Contratos principais
 
 | Tópico Kafka | Chave | Conteúdo |
