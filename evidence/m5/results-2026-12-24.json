@@ -1,0 +1,90 @@
+{
+  "captured_at_utc": "2026-12-24T01:14:35.903351+00:00",
+  "source": "data/prepared/ieee-cis/replay.parquet",
+  "environment": {
+    "host_platform": "Windows-11-10.0.26300-SP0",
+    "host_python": "3.12.10",
+    "logical_cpus": 12,
+    "docker_memory_limit_observed": "7.456 GiB",
+    "topology": "one local Kafka broker and one scoring worker on Docker Desktop"
+  },
+  "checks": {
+    "pytest": "40 passed",
+    "ruff": "all checks passed",
+    "docker_compose_config": "passed",
+    "prometheus_targets": [
+      {
+        "address": "scoring-worker:8000",
+        "health": "up"
+      }
+    ],
+    "grafana_dashboard": {
+      "uid": "fg86p3w6ieygwd",
+      "title": "FraudShield Streaming",
+      "panel_count": 10
+    }
+  },
+  "benchmarks": [
+    {
+      "run_id": "m5-50k-20261223",
+      "model_version": "xgboost",
+      "events_requested": 50000,
+      "events_delivered": 50000,
+      "source_rows": 50000,
+      "source_sha256": "eacb34dd3b621a10d0c647ccfe58d4153d14d3a4673dc3af38bf405ff8e2395a",
+      "producer_duration_seconds": 24.086495600058697,
+      "producer_events_per_second": 2075.8519973274215,
+      "sink_rows": 50000,
+      "unique_decisions": 50000,
+      "unique_transactions": 50000,
+      "pipeline_duration_seconds": 34.58203,
+      "pipeline_events_per_second": 1445.8376214467455,
+      "replay_to_decision_p50_seconds": 1.4138062000274658,
+      "replay_to_decision_p95_seconds": 6.973491179941925,
+      "replay_to_decision_p99_seconds": 10.004953529835179,
+      "latency_definition": "replay_sent_at to decision creation; excludes Parquet write and offset commit",
+      "decision_counts": {
+        "APPROVE": 45187,
+        "BLOCK": 1240,
+        "REVIEW": 3573
+      }
+    },
+    {
+      "run_id": "m5-1m-20261223",
+      "model_version": "xgboost",
+      "events_requested": 1000000,
+      "events_delivered": 1000000,
+      "source_rows": 50000,
+      "source_sha256": "eacb34dd3b621a10d0c647ccfe58d4153d14d3a4673dc3af38bf405ff8e2395a",
+      "producer_duration_seconds": 469.04822180001065,
+      "producer_events_per_second": 2131.976955721991,
+      "sink_rows": 1000000,
+      "unique_decisions": 1000000,
+      "unique_transactions": 1000000,
+      "pipeline_duration_seconds": 493.580074,
+      "pipeline_events_per_second": 2026.0137162668361,
+      "replay_to_decision_p50_seconds": 5.894294023513794,
+      "replay_to_decision_p95_seconds": 6.247498190402984,
+      "replay_to_decision_p99_seconds": 9.666263463499456,
+      "latency_definition": "replay_sent_at to decision creation; excludes Parquet write and offset commit",
+      "decision_counts": {
+        "APPROVE": 903740,
+        "BLOCK": 24800,
+        "REVIEW": 71460
+      }
+    }
+  ],
+  "restart_deduplication": {
+    "run_id": "m5-smoke-20261223",
+    "events_replayed_again_after_restart": 10,
+    "sink_rows_after": 10,
+    "unique_decisions_after": 10
+  },
+  "resource_snapshot_during_million_run": {
+    "note": "one docker stats sample near 843010 total worker events; not a peak",
+    "worker_cpu_percent": 65.51,
+    "worker_memory": "365.3 MiB",
+    "kafka_cpu_percent": 6.51,
+    "kafka_memory": "4.488 GiB"
+  }
+}
