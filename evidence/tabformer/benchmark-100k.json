@@ -1,0 +1,16 @@
+{
+  "rows": 100000,
+  "unique_decisions": 100000,
+  "unique_transactions": 100000,
+  "first_replay_utc": "2026-12-24T14:48:00.352107+00:00",
+  "last_decision_utc": "2026-12-24T14:48:07.754205+00:00",
+  "pipeline_duration_seconds": 7.402098,
+  "pipeline_events_per_second": 13509.683335724549,
+  "replay_to_decision_p50_seconds": 1.8635411262512207,
+  "replay_to_decision_p95_seconds": 4.764542102813721,
+  "replay_to_decision_p99_seconds": 4.805227994918823,
+  "run_id": "tabformer-volume-100k-20261224",
+  "expected": 100000,
+  "completed_at_utc": "2026-12-24T14:48:11.686445+00:00",
+  "latency_definition": "replay_sent_at to decision creation; excludes Parquet write and offset commit"
+}
