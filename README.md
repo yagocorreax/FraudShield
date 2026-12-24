@@ -161,11 +161,20 @@ temporal de 14.386.900 linhas, obteve PR-AUC 0,4828. `BLOCK` teve precision
 0,77%. O limite de revisão selecionado na validação gera uma fila grande nesse
 recorte e precisa ser calibrado para capacidade operacional real.
 
-O worker local está configurado para o v3 e lote de 1.000. Um smoke de 10 mil
-eventos persistiu 10 mil decisões e atingiu 2.320 decisões/s, com latência p50
-de 2,00 s e p95 de 4,22 s. O replay integral de 14.386.900 eventos aguarda a
-troca do índice de deduplicação em RAM por um índice persistente em disco. As
-evidências estão em `evidence/tabformer/`.
+O worker está configurado para o v3, lote de 25.000 e índice SQLite persistente
+em volume Docker. No sink sobre o bind mount do OneDrive, o lote de 10 mil
+ficou perto de 1.300 decisões/s. Com o volume Docker, 100 mil decisões únicas
+foram persistidas em 7,40 s (13.510/s), e 1 milhão em 60,20 s (16.612/s).
+O replay integral enviou e persistiu todas as 14.386.900 transações distintas,
+sem decisões duplicadas nem lotes falhos. O produtor publicou a 36.132 eventos/s
+em 398,17 s. Do primeiro envio à última decisão, o pipeline levou 2.235,06 s,
+com taxa de 6.437 decisões/s e latência p50/p95/p99 de 708 / 1.669 / 1.806 s.
+Essa latência alta reflete o backlog gerado pelo produtor, que publicou muito
+mais rápido do que o worker conseguiu consumir. Após a execução, uma amostra
+mostrou 2,48 GiB no worker e 681 MiB no Kafka, em um limite Docker de 7,456 GiB;
+são valores pontuais, não picos. Como o sink usa um volume Docker nomeado, o
+benchmark é executado dentro do contêiner. As evidências estão em
+`evidence/tabformer/`.
 
 ## Contratos principais
 
