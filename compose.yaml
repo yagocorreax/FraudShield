@@ -64,11 +64,12 @@
       - --model
       - /app/data/artifacts/m2/xgboost_tabformer_v1.joblib
       - --sink-dir
-      - /app/data/artifacts/m3/decisions_batches
+      - /app/data/artifacts/m3/tabformer_decisions
       - --batch-size
-      - "1000"
+      - "25000"
     volumes:
       - ./data/artifacts:/app/data/artifacts
+      - tabformer_decisions:/app/data/artifacts/m3/tabformer_decisions
       - ./src:/app/src:ro
     environment:
       PYTHONPATH: /app/src
@@ -91,5 +92,6 @@
 volumes:
   kafka_data:
   seaweed_data:
+  tabformer_decisions:
 
 
