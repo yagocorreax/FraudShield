@@ -56,12 +56,6 @@ flowchart LR
 | ElasticMQ | Fila compatível com SQS do fluxo de logs | Estado local do container |
 | Fluent Bit | Envio de JSONL para SeaweedFS | Perfil Compose `logs` |
 
-Prometheus e Grafana não têm volumes de dados no Compose atual. Recriar seus
-containers apaga histórico de métricas e alterações feitas apenas pela UI do
-Grafana; os dashboards e a configuração de scrape versionados continuam
-disponíveis. Não use `docker compose down --volumes` ou `docker volume prune`
-sem intenção de apagar também os dados persistidos do Kafka, SeaweedFS e sink.
-
 ## Execução
 
 Consulte [`docs/runbook.md`](docs/runbook.md) para o fluxo reproduzível de
