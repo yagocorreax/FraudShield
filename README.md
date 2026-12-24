@@ -55,9 +55,7 @@ flowchart LR
     S3 -. smoke e adaptadores Python .-> Q[ElasticMQ / SQS]
 ```
 
-O caminho principal de transações está implementado e foi exercitado no
-ambiente local: o publicador envia eventos sem rótulo ao Kafka, o worker aplica
-o modelo e publica decisões em `fraud.decisions`, além de gravar decisões em
+O caminho principal de transações está implementado e foi reproduzido localmente: o publicador envia eventos sem rótulo ao Kafka, o worker aplica o modelo e publica decisões em `fraud.decisions`, além de gravar decisões em
 Parquet com índice SQLite para evitar duplicatas após reentrega/reinício. O
 sink de decisões usa um volume Docker nomeado.
 
