@@ -44,18 +44,6 @@ flowchart LR
     S3 -. smoke e adaptadores Python .-> Q[ElasticMQ / SQS]
 ```
 
-O caminho principal de transações está implementado e foi reproduzido localmente: o publicador envia eventos sem rótulo ao Kafka, o worker aplica o modelo e publica decisões em `fraud.decisions`, além de gravar decisões em
-Parquet com índice SQLite para evitar duplicatas após reentrega/reinício. O
-sink de decisões usa um volume Docker nomeado.
-
-SeaweedFS, ElasticMQ e Fluent Bit estão disponíveis para o fluxo separado de
-logs. O smoke de M4 verificou ingestão, normalização, reconciliação e
-idempotência dos adaptadores Python. Fluent Bit envia arquivos JSONL para
-objetos brutos no SeaweedFS. Ainda não há um serviço de ingestão contínuo que
-publique cada objeto na fila nem um worker de logs sempre ativo; portanto, o
-diagrama pontilhado indica integração parcial. Essa extensão foi deixada para
-depois para evitar adicionar consumo de recursos aos demais projetos locais.
-
 ## Serviços locais
 
 | Serviço | Papel | Persistência configurada |
