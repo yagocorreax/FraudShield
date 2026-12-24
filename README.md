@@ -36,8 +36,8 @@ flowchart LR
     WORKER --> DEC[Kafka: fraud.decisions]
     WORKER --> SINK[(Parquet particionado + índice SQLite)]
     WORKER --> METRICS[/Métricas/]
-    METRICS --> PROM[Prometheus :9090]
-    PROM --> GRAF[Grafana :3000]
+    METRICS --> PROM[Prometheus]
+    PROM --> GRAF[Grafana]
 
     LOGS[Arquivos JSONL locais] -. perfil logs .-> FB[Fluent Bit]
     FB -. objetos brutos .-> S3[(SeaweedFS / S3)]
