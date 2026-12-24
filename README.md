@@ -193,7 +193,25 @@ python -m fraudshield_replay --events 50000 --run-id m5-50k-001
 python -m fraudshield_benchmark --run-id m5-50k-001 --expected 50000
 ```
 
-Depois repita com um `run_id` novo para 1 milhão:
+O arquivo `train_transaction.csv` baixado contém 590.540 transações com rótulo e
+IDs únicos. O preparo inicial usa somente 200.000: 120.000 no treino, 30.000 na
+validação e 50.000 no teste/replay. As outras 390.540 podem ampliar o teste
+temporal para 440.540 transações distintas, sem alterar treino e validação.
+Gere esse recorte em outro diretório para preservar o teste original:
+
+```powershell
+python -m fraudshield_prepare --transactions data/input/train_transaction.csv --identity data/input/train_identity.csv --output data/prepared/ieee-cis-full-holdout --train-rows 120000 --validation-rows 30000 --test-rows 440540 --memory-limit 2GB
+python -m fraudshield_replay --source data/prepared/ieee-cis-full-holdout/replay.parquet --events 440540 --run-id m5-unique-440540-001
+python -m fraudshield_benchmark --run-id m5-unique-440540-001 --expected 440540
+```
+
+Esse replay contém registros distintos do treino e da validação. Os primeiros
+50 mil já foram usados na avaliação anterior; os outros 390.540 ainda não
+tinham sido avaliados. IDs únicos não garantem independência estatística entre
+transações de uma mesma pessoa ou dispositivo.
+
+Para medir a capacidade do pipeline acima do número de registros disponíveis,
+repita com um `run_id` novo para 1 milhão:
 
 ```powershell
 python -m fraudshield_replay --events 1000000 --run-id m5-1m-001
