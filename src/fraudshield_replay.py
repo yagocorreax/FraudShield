@@ -22,7 +22,10 @@ def replay(
     count: int,
     run_id: str,
     batch_size: int = 10_000,
+    target_rate: float | None = None,
 ) -> dict[str, object]:
+    if target_rate is not None and target_rate <= 0:
+        raise ValueError("target_rate must be positive")
     parquet = pq.ParquetFile(source)
     if parquet.metadata.num_rows == 0:
         raise ValueError("replay source is empty")
@@ -86,6 +89,10 @@ def replay(
                 if producer.flush(60):
                     raise RuntimeError("timed out publishing replay batch")
                 last_flushed = sent
+                if target_rate is not None:
+                    remaining = started + (sent / target_rate) - time.perf_counter()
+                    if remaining > 0:
+                        time.sleep(remaining)
             if failures:
                 raise RuntimeError(f"Kafka delivery failed: {failures[:3]}")
             if sent >= count:
@@ -94,6 +101,10 @@ def replay(
 
     if producer.flush(60):
         raise RuntimeError("timed out publishing final replay batch")
+    if target_rate is not None and sent > last_flushed:
+        remaining = started + (sent / target_rate) - time.perf_counter()
+        if remaining > 0:
+            time.sleep(remaining)
     duration = time.perf_counter() - started
     if delivered != count:
         raise RuntimeError(f"delivered {delivered} of {count} events")
@@ -111,6 +122,7 @@ def replay(
         "duration_seconds": duration,
         "producer_events_per_second": delivered / duration,
         "batch_size": batch_size,
+        "target_rate_events_per_second": target_rate,
         "bootstrap_servers": bootstrap_servers,
         "created_at_utc": datetime.now(UTC).isoformat(),
         "python": sys.version.split()[0],
@@ -126,12 +138,28 @@ def main() -> None:
     parser.add_argument("--bootstrap-servers", default="localhost:9092")
     parser.add_argument("--events", type=int, required=True)
     parser.add_argument("--batch-size", type=int, default=10_000)
+    parser.add_argument(
+        "--target-rate",
+        type=float,
+        help="pace replay to this average number of events per second",
+    )
     parser.add_argument("--run-id", default=f"m5-{uuid4().hex}")
     parser.add_argument("--report-dir", type=Path, default=Path("data/artifacts/m5"))
     args = parser.parse_args()
-    if args.events < 1 or args.batch_size < 1:
-        parser.error("--events and --batch-size must be positive")
-    report = replay(args.source, args.bootstrap_servers, args.events, args.run_id, args.batch_size)
+    if (
+        args.events < 1
+        or args.batch_size < 1
+        or (args.target_rate is not None and args.target_rate <= 0)
+    ):
+        parser.error("--events, --batch-size, and --target-rate must be positive")
+    report = replay(
+        args.source,
+        args.bootstrap_servers,
+        args.events,
+        args.run_id,
+        args.batch_size,
+        args.target_rate,
+    )
     args.report_dir.mkdir(parents=True, exist_ok=True)
     path = args.report_dir / f"replay-{args.run_id}.json"
     path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
