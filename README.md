@@ -202,9 +202,7 @@ usado no treinamento e na inferência em streaming.
 - [x] **M5 — Observabilidade e carga:** Prometheus/Grafana e cargas de 100 mil,
   1 milhão e 14,39 milhões concluídas localmente; evidências em `evidence/`.
 - [x] **M6 - Desempenho:** replay integral validado com 14.386.900 eventos; throughput de 6.582/s e p95 de 357 s.
-- [ ] **M7 — Política operacional:** calibrar APPROVE/REVIEW/BLOCK para uma
-  capacidade de revisão definida; a política atual gerou 1.421.477 REVIEW no
-  teste de 14.386.900 transações.
+- [x] **M7 - Politica operacional:** politica v3 calibrada em validacao para 2% de alertas, com alvo de 95% de precisao em BLOCK; holdout temporal medido sem retunagem.
 - [ ] **M8 — Entrega reproduzível:** consolidar runbook, evidências, comandos,
   configuração de dashboard e rotinas seguras de limpeza.
 
@@ -233,6 +231,33 @@ Exemplo para limitar o replay a uma taxa aproximada da capacidade do worker:
 python -m fraudshield_replay --source data/prepared/tabformer/replay.parquet --events 14386900 --target-rate 6000 --run-id m6-paced-full-001
 python -m fraudshield_benchmark --run-id m6-paced-full-001 --expected 14386900
 ```
+
+### Calibracao M7
+
+A calibracao usou os 5 milhoes de registros de validacao, comparando orcamentos
+de alertas de 2%, 5%, 10% e 15%. A politica ativa escolhe o melhor F1 de alertas
+entre essas capacidades (2%) e seleciona BLOCK para maximizar recall na
+validacao com precisao minima de 95%. Os limites sao REVIEW >= 0,547975 e
+BLOCK >= 0,973960. A calibracao nao usa o teste para escolher limites.
+
+Na validacao, a politica cobre 75,1% das fraudes com 2% de alertas; a precisao
+dos alertas e 6,37%. No teste temporal, os alertas cairam de 9,93% para 2,10%,
+a precisao subiu de 0,77% para 3,08% e o recall caiu de 68,5% para 57,8%. O F1
+dos alertas subiu de 0,0153 para 0,0585. BLOCK teve 90,6% de precisao no teste,
+abaixo dos 95,1% medidos na validacao, sinal de mudanca entre periodos. Monitore
+esse desvio antes de tratar o alvo de precisao como garantia em producao.
+
+A politica aplicada esta em `data/artifacts/m2/xgboost_tabformer_v1.policy.json`.
+Para recalibrar e avaliar uma politica candidata:
+
+```powershell
+python -m fraudshield_policy_calibrate --block-precision-target 0.95 --policy-output data/artifacts/m2/tabformer_policy_m7_candidate.json
+python -m fraudshield_tabformer_evaluate --policy data/artifacts/m2/tabformer_policy_m7_candidate.json --output data/artifacts/m2/tabformer_policy_m7_test_evaluation.json
+```
+
+Relatorios de validacao, politica anterior, candidata e teste estao em
+`evidence/tabformer/policy-m7-*.json`. M8 continua pendente para consolidar a
+entrega reproduzivel.
 
 ## Executar e medir M5
 
