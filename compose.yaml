@@ -62,9 +62,11 @@
       - --bootstrap-servers
       - kafka:29092
       - --model
-      - /app/data/artifacts/m2/xgboost_v2.joblib
+      - /app/data/artifacts/m2/xgboost_tabformer_v1.joblib
       - --sink-dir
       - /app/data/artifacts/m3/decisions_batches
+      - --batch-size
+      - "1000"
     volumes:
       - ./data/artifacts:/app/data/artifacts
       - ./src:/app/src:ro
