@@ -50,7 +50,7 @@ class TransactionEvent(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    schema_version: Literal[1] = 1
+    schema_version: Literal[1, 2] = 1
     transaction_id: str
     source_transaction_dt: int = Field(ge=0)
     replay_sent_at: datetime
@@ -66,7 +66,7 @@ class TransactionEvent(BaseModel):
     @field_validator("features")
     @classmethod
     def reject_labels(cls, value: dict[str, Any]) -> dict[str, Any]:
-        forbidden = {"isFraud", "is_fraud"}.intersection(value)
+        forbidden = {"isFraud", "is_fraud", "Is Fraud?"}.intersection(value)
         if forbidden:
             names = ", ".join(sorted(forbidden))
             raise ValueError(f"features contém rótulo proibido: {names}")
