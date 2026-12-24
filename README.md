@@ -1,6 +1,5 @@
 # FraudShield
 
-![Status](https://img.shields.io/badge/status-projeto%20local%20M1%E2%80%93M8%20conclu%C3%ADdo-2ea44f)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![Kafka](https://img.shields.io/badge/Apache%20Kafka-KRaft-231F20?logo=apachekafka&logoColor=white)
