@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import signal
+import sqlite3
 import time
 from collections.abc import Sequence
 from datetime import UTC, datetime
@@ -13,6 +14,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
 from confluent_kafka import Consumer, KafkaError, Producer, TopicPartition
@@ -23,35 +25,128 @@ from fraudshield_scoring import ScoringService
 
 
 class PartitionedParquetDecisionSink:
-    """Write immutable batches and rebuild the decision ID index after a restart."""
+    """Write immutable Parquet batches with a disk-backed idempotency index."""
 
     def __init__(self, directory: Path) -> None:
         self.directory = directory
         self.directory.mkdir(parents=True, exist_ok=True)
-        self._known: set[str] = set()
-        for part in self.directory.glob("part-*.parquet"):
-            ids = pq.read_table(part, columns=["decision_id"])["decision_id"].to_pylist()
-            self._known.update(ids)
+        self.index_path = self.directory / "decision-index.sqlite3"
+        self._index = sqlite3.connect(self.index_path, timeout=60)
+        self._index.execute("PRAGMA journal_mode=WAL")
+        self._index.execute("PRAGMA synchronous=FULL")
+        self._index.execute("PRAGMA cache_size=-65536")
+        self._index.execute(
+            "CREATE TABLE IF NOT EXISTS decision_ids "
+            "(decision_id TEXT PRIMARY KEY, part_name TEXT NOT NULL) WITHOUT ROWID"
+        )
+        self._index.execute(
+            "CREATE TABLE IF NOT EXISTS decision_parts "
+            "(part_name TEXT PRIMARY KEY, temp_name TEXT NOT NULL) WITHOUT ROWID"
+        )
+        self._index.execute(
+            "CREATE TABLE IF NOT EXISTS sink_metadata "
+            "(key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID"
+        )
+        self._index.commit()
+        self._recover_pending_parts()
+        initialized = self._index.execute(
+            "SELECT value FROM sink_metadata WHERE key='initialized'"
+        ).fetchone()
+        if initialized is None:
+            self._build_index_from_existing_parts()
 
     def write_batch(self, payloads: Sequence[dict[str, Any]]) -> int:
-        incoming: list[dict[str, Any]] = []
-        fresh: set[str] = set()
+        incoming_by_id: dict[str, dict[str, Any]] = {}
         for payload in payloads:
             decision_id = str(payload["decision_id"])
-            if decision_id not in self._known and decision_id not in fresh:
-                incoming.append(payload)
-                fresh.add(decision_id)
+            incoming_by_id.setdefault(decision_id, payload)
+        if not incoming_by_id:
+            return 0
+
+        existing: set[str] = set()
+        identifiers = list(incoming_by_id)
+        for start in range(0, len(identifiers), 10_000):
+            chunk = identifiers[start : start + 10_000]
+            placeholders = ",".join("?" for _ in chunk)
+            existing.update(
+                row[0]
+                for row in self._index.execute(
+                    f"SELECT decision_id FROM decision_ids WHERE decision_id IN ({placeholders})",
+                    chunk,
+                ).fetchall()
+            )
+        incoming = [payload for key, payload in incoming_by_id.items() if key not in existing]
         if not incoming:
             return 0
+
         part = self.directory / f"part-{uuid4().hex}.parquet"
         temporary = part.with_suffix(".parquet.tmp")
         try:
-            pq.write_table(pa.Table.from_pylist(incoming), temporary, compression="zstd")
+            pq.write_table(pa.Table.from_pylist(incoming), temporary, compression="snappy")
+            self._index.execute("BEGIN IMMEDIATE")
+            self._index.executemany(
+                "INSERT OR IGNORE INTO decision_ids(decision_id, part_name) VALUES (?, ?)",
+                [(str(payload["decision_id"]), part.name) for payload in incoming],
+            )
+            self._index.execute(
+                "INSERT INTO decision_parts(part_name, temp_name) VALUES (?, ?)",
+                (part.name, temporary.name),
+            )
+            self._index.commit()
             os.replace(temporary, part)
+            self._index.execute("DELETE FROM decision_parts WHERE part_name=?", (part.name,))
+            self._index.commit()
         finally:
             temporary.unlink(missing_ok=True)
-        self._known.update(fresh)
         return len(incoming)
+
+    def _recover_pending_parts(self) -> None:
+        rows = self._index.execute(
+            "SELECT part_name, temp_name FROM decision_parts"
+        ).fetchall()
+        for part_name, temp_name in rows:
+            part = self.directory / part_name
+            temporary = self.directory / temp_name
+            if not part.exists() and temporary.exists():
+                os.replace(temporary, part)
+            if not part.exists():
+                self._index.execute("DELETE FROM decision_ids WHERE part_name=?", (part_name,))
+            self._index.execute("DELETE FROM decision_parts WHERE part_name=?", (part_name,))
+        self._index.commit()
+
+    def _build_index_from_existing_parts(self) -> None:
+        parts = list(self.directory.glob("part-*.parquet"))
+        if parts:
+            connection = duckdb.connect()
+            try:
+                connection.execute(
+                    "CREATE VIEW existing_decisions AS "
+                    "SELECT decision_id FROM read_parquet("
+                    f"'{(self.directory / 'part-*.parquet').resolve().as_posix()}')",
+                )
+                reader = connection.execute(
+                    "SELECT decision_id FROM existing_decisions"
+                ).fetch_record_batch(rows_per_batch=50_000)
+                self._index.execute("BEGIN IMMEDIATE")
+                for batch in reader:
+                    self._index.executemany(
+                        "INSERT OR IGNORE INTO decision_ids(decision_id, part_name) "
+                        "VALUES (?, 'legacy')",
+                        [(str(value),) for value in batch.column(0).to_pylist()],
+                    )
+                self._index.commit()
+            except Exception:
+                self._index.rollback()
+                raise
+            finally:
+                connection.close()
+        self._index.execute(
+            "INSERT OR REPLACE INTO sink_metadata(key, value) VALUES ('initialized', '1')"
+        )
+        self._index.commit()
+
+    def close(self) -> None:
+        self._index.close()
 
 
 EVENTS_PROCESSED = Counter("fraudshield_events_processed_total", "Committed transaction events")
@@ -80,7 +175,7 @@ class KafkaScoringWorker:
         sink_directory: Path,
         *,
         metrics_port: int = 8000,
-        batch_size: int = 1000,
+        batch_size: int = 25_000,
     ) -> None:
         self.consumer = Consumer(
             {
@@ -181,6 +276,7 @@ class KafkaScoringWorker:
 
     def close(self) -> None:
         self.consumer.close()
+        self.sink.close()
 
 
 def main() -> None:
@@ -188,10 +284,10 @@ def main() -> None:
     parser.add_argument("--bootstrap-servers", default="localhost:9092")
     parser.add_argument("--model", type=Path, default=Path("data/artifacts/m2/xgboost_v2.joblib"))
     parser.add_argument(
-        "--sink-dir", type=Path, default=Path("data/artifacts/m3/decisions_batches")
+        "--sink-dir", type=Path, default=Path("data/artifacts/m3/tabformer_decisions")
     )
     parser.add_argument("--metrics-port", type=int, default=8000)
-    parser.add_argument("--batch-size", type=int, default=1000)
+    parser.add_argument("--batch-size", type=int, default=25_000)
     args = parser.parse_args()
     if args.batch_size < 1:
         parser.error("--batch-size must be positive")
