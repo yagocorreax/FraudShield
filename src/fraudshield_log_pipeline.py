@@ -6,7 +6,7 @@ import hashlib
 import json
 import time
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Protocol
 
 import boto3
 
@@ -33,7 +33,9 @@ class LogReference:
 
 
 class LogPipeline:
-    def __init__(self, store: ObjectStore, queue: Queue, curated_prefix: str = "logs/curated/") -> None:
+    def __init__(
+        self, store: ObjectStore, queue: Queue, curated_prefix: str = "logs/curated/"
+    ) -> None:
         self.store, self.queue, self.curated_prefix = store, queue, curated_prefix
 
     def ingest(self, key: str, body: bytes) -> None:
@@ -73,8 +75,13 @@ class LogPipeline:
                 raise ValueError("raw object checksum mismatch")
             lines = [line for line in raw.splitlines() if line.strip()]
             parsed = [json.loads(line) for line in lines]
-            normalized = b"".join((json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n").encode() for row in parsed)
-            marker = self.curated_prefix + hashlib.sha256(ref["key"].encode()).hexdigest() + ".jsonl"
+            normalized = b"".join(
+                (json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n").encode()
+                for row in parsed
+            )
+            marker = (
+                self.curated_prefix + hashlib.sha256(ref["key"].encode()).hexdigest() + ".jsonl"
+            )
             self.store.put(marker, normalized)
             self.queue.delete(receipt)
         except Exception:
@@ -105,7 +112,9 @@ class S3ObjectStore:
         return self.client.get_object(Bucket=self.bucket, Key=key)["Body"].read()
 
     def list_keys(self, prefix: str) -> list[str]:
-        pages = self.client.get_paginator("list_objects_v2").paginate(Bucket=self.bucket, Prefix=prefix)
+        pages = self.client.get_paginator("list_objects_v2").paginate(
+            Bucket=self.bucket, Prefix=prefix
+        )
         return [obj["Key"] for page in pages for obj in page.get("Contents", [])]
 
 
