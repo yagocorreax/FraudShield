@@ -36,6 +36,9 @@ fraudshield-worker = "fraudshield_worker:main"
 fraudshield-benchmark = "fraudshield_benchmark:main"
 fraudshield-experiment = "fraudshield_experiment:main"
 fraudshield-model-evaluation = "fraudshield_model_evaluation:main"
+fraudshield-tabformer-prepare = "fraudshield_tabformer_prepare:main"
+fraudshield-tabformer-train = "fraudshield_tabformer_train:main"
+fraudshield-tabformer-evaluate = "fraudshield_tabformer_evaluate:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -55,6 +58,9 @@ py-modules = [
     "fraudshield_benchmark",
     "fraudshield_experiment",
     "fraudshield_model_evaluation",
+    "fraudshield_tabformer_prepare",
+    "fraudshield_tabformer_train",
+    "fraudshield_tabformer_evaluate",
 ]
 
 [tool.pytest.ini_options]
