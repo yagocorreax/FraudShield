@@ -35,7 +35,7 @@ flowchart LR
     MODEL --> WORKER
     WORKER --> DEC[Kafka: fraud.decisions]
     WORKER --> SINK[(Parquet particionado + índice SQLite)]
-    WORKER --> METRICS[/Métricas HTTP :8000/]
+    WORKER --> METRICS[/Métricas/]
     METRICS --> PROM[Prometheus :9090]
     PROM --> GRAF[Grafana :3000]
 
