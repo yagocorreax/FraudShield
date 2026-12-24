@@ -196,15 +196,12 @@ usado no treinamento e na inferência em streaming.
   de transações TabFormer; avaliação temporal em 14.386.900 registros.
 - [x] **M3 — Streaming:** replay integral de 14.386.900 eventos distintos,
   decisões únicas persistidas e índice SQLite validado após reinício do worker.
-- [x] **M4 — Objetos e pipeline de logs:** componentes de armazenamento, logs,
-  retentativas, DLQ e reconciliação foram exercitados. A reprodução e evidências
-  consolidadas seguem para M8.
+- [x] **M4 - Objetos e pipeline de logs:** smoke ao vivo validado em `evidence/m4/live-smoke.json`; cobertura deterministica em `tests/unit/test_log_pipeline.py`.
 - [x] **M5 — Observabilidade e carga:** Prometheus/Grafana e cargas de 100 mil,
   1 milhão e 14,39 milhões concluídas localmente; evidências em `evidence/`.
 - [x] **M6 - Desempenho:** replay integral validado com 14.386.900 eventos; throughput de 6.582/s e p95 de 357 s.
 - [x] **M7 - Politica operacional:** politica v3 calibrada em validacao para 2% de alertas, com alvo de 95% de precisao em BLOCK; holdout temporal medido sem retunagem.
-- [ ] **M8 — Entrega reproduzível:** consolidar runbook, evidências, comandos,
-  configuração de dashboard e rotinas seguras de limpeza.
+- [x] **M8 - Entrega reproduzivel:** runbook, indice de evidencias, mapa de configuracao e preservacao de estado em `docs/runbook.md` e `evidence/README.md`.
 
 ### Medicoes de otimizacao M6
 
@@ -256,10 +253,13 @@ python -m fraudshield_tabformer_evaluate --policy data/artifacts/m2/tabformer_po
 ```
 
 Relatorios de validacao, politica anterior, candidata e teste estao em
-`evidence/tabformer/policy-m7-*.json`. M8 continua pendente para consolidar a
-entrega reproduzivel.
+`evidence/tabformer/policy-m7-*.json`. M8 conclui a entrega reproduzivel;
+consulte `docs/runbook.md` para a sequencia atual.
 
-## Executar e medir M5
+## Historico M5 e resultados anteriores
+
+A se??o abaixo preserva comandos e medi??es hist?ricas do M5. Para a sequ?ncia
+atual de execucao M1-M8 e o modelo TabFormer v3, use [`docs/runbook.md`](docs/runbook.md).
 
 Use Python 3.12 e instale as dependências com `python -m pip install -e ".[dev]"`.
 O worker usa o modelo local `data/artifacts/m2/xgboost_v2.joblib` e sua política
