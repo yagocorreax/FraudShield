@@ -190,20 +190,49 @@ usado no treinamento e na inferência em streaming.
 
 ## Roadmap
 
-- [x] **M1 - Ambiente e dados:** dataset sintético e IEEE-CIS preparados, com recortes temporais, relatório de qualidade e manifesto.
-- [x] **M2 - Modelo:** baseline e XGBoost v1/v2 treinados; v2 foi selecionado
-  na validação e comparado com v1 no teste temporal. A política de 10% de
-  alertas é uma referência de demonstração, não uma meta de negócio aprovada.
-- [x] **M3 — Streaming:** validação histórica com 1.001 decisões distintas no
-  Parquet local. O procedimento reproduzível ainda precisa ser documentado em M6.
-- [x] **M4 — Objetos e pipeline de logs:** SeaweedFS, Fluent Bit, ElasticMQ,
-  retentativas, DLQ e reconciliação foram exercitados no histórico do projeto.
-  A reprodução completa e suas evidências ainda precisam ser documentadas em M6.
-- [x] **M5 — Observabilidade e carga:** worker em lotes, Prometheus com target
-  `UP`, dashboard com dados reais e benchmarks de 50 mil e 1 milhão concluídos
-  no ambiente local. Resultados em `evidence/m5/results-2026-12-24.json`.
-- [ ] **M6 — Entrega reproduzível:** finalizar documentação, evidências,
-  runbook e rotinas seguras de limpeza.
+- [x] **M1 — Ambiente e dados:** IEEE-CIS e TabFormer preparados com rótulos
+  separados das features e dos eventos de inferência.
+- [x] **M2 — Modelo:** XGBoost v1/v2 no IEEE-CIS e v3 treinado com 5 milhões
+  de transações TabFormer; avaliação temporal em 14.386.900 registros.
+- [x] **M3 — Streaming:** replay integral de 14.386.900 eventos distintos,
+  decisões únicas persistidas e índice SQLite validado após reinício do worker.
+- [x] **M4 — Objetos e pipeline de logs:** componentes de armazenamento, logs,
+  retentativas, DLQ e reconciliação foram exercitados. A reprodução e evidências
+  consolidadas seguem para M8.
+- [x] **M5 — Observabilidade e carga:** Prometheus/Grafana e cargas de 100 mil,
+  1 milhão e 14,39 milhões concluídas localmente; evidências em `evidence/`.
+- [x] **M6 - Desempenho:** replay integral validado com 14.386.900 eventos; throughput de 6.582/s e p95 de 357 s.
+- [ ] **M7 — Política operacional:** calibrar APPROVE/REVIEW/BLOCK para uma
+  capacidade de revisão definida; a política atual gerou 1.421.477 REVIEW no
+  teste de 14.386.900 transações.
+- [ ] **M8 — Entrega reproduzível:** consolidar runbook, evidências, comandos,
+  configuração de dashboard e rotinas seguras de limpeza.
+
+### Medicoes de otimizacao M6
+
+O sink grava o indice idempotente SQLite em um volume Docker e usa cache de
+256 MiB. O replay aceita `--target-rate` para limitar publicacao e reduzir a
+formacao de filas. No replay integral de 14.386.900 eventos a 8.000 eventos/s,
+foram persistidas 14.386.900 decisoes e transacoes unicas em 2.186 s, com
+throughput de 6.582 decisoes/s, p50 de 92,8 s e p95 de 357,3 s. O replay
+anterior sem limite registrou 6.437 decisoes/s, p50 de 707,9 s e p95 de
+1.669,2 s. O throughput subiu 2,2%; p50 caiu 86,9% e p95 caiu 78,6%.
+
+A comparacao de gravacao em amostras de 100 mil mediu 30,6 s no primeiro
+ensaio e 4,6 s depois de ampliar o cache. Como a segunda execucao tambem pode
+se beneficiar do cache de arquivos do sistema, esse numero nao isola o efeito
+do cache SQLite. Depois de acumular cerca de 30 milhoes de IDs no indice, uma
+calibracao a 6.000 eventos/s sustentou 3.578 decisoes/s com p95 de 13,0 s.
+A taxa deve ser recalibrada conforme o volume atual do indice. Os resultados
+completos estao em
+`evidence/tabformer/benchmark-m6-*.json` e `evidence/tabformer/producer-m6-*.json`.
+
+Exemplo para limitar o replay a uma taxa aproximada da capacidade do worker:
+
+```powershell
+python -m fraudshield_replay --source data/prepared/tabformer/replay.parquet --events 14386900 --target-rate 6000 --run-id m6-paced-full-001
+python -m fraudshield_benchmark --run-id m6-paced-full-001 --expected 14386900
+```
 
 ## Executar e medir M5
 
