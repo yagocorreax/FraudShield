@@ -1,0 +1,16 @@
+{
+  "run_id": "tabformer-m6-full-paced-8k-20261224",
+  "source": "/tmp/fraudshield-replay.parquet",
+  "source_sha256": "37a87e2b01daf82dc14250534c3b8aba02ae13f137160db9dcfb2f2835fa0b2b",
+  "source_rows": 14386900,
+  "events_requested": 14386900,
+  "events_delivered": 14386900,
+  "duration_seconds": 1798.3626203979993,
+  "producer_events_per_second": 7999.999464410579,
+  "batch_size": 10000,
+  "target_rate_events_per_second": 8000.0,
+  "bootstrap_servers": "kafka:29092",
+  "created_at_utc": "2026-12-24T16:40:39.351744+00:00",
+  "python": "3.12.16",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41"
+}
