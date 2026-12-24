@@ -1,0 +1,36 @@
+{
+  "model_version": "xgboost-v3-tabformer",
+  "feature_schema_hash": "99350786e92dde76d72e94c5ba876b29029a243a3f1dfefb73ed446eade137a0",
+  "review_threshold": 0.5479751229286194,
+  "block_threshold": 0.9739598631858826,
+  "policy_selection_split": "validation",
+  "review_budget_fraction": 0.02,
+  "review_selection": "maximum_validation_alert_f1_across_budget_grid",
+  "block_precision_target": 0.95,
+  "block_selection": "maximum_validation_recall_at_precision_target",
+  "validation_metrics": {
+    "alert_rate": 0.02,
+    "alert_precision": 0.0637,
+    "alert_recall": 0.7511792452830188,
+    "alert_f1": 0.11744100294985252,
+    "block_precision": 0.9505025602124028,
+    "block_recall": 0.5910377358490566,
+    "decisions": {
+      "APPROVE": {
+        "total": 4900000,
+        "fraud": 2110,
+        "legitimate": 4897890
+      },
+      "REVIEW": {
+        "total": 94727,
+        "fraud": 1358,
+        "legitimate": 93369
+      },
+      "BLOCK": {
+        "total": 5273,
+        "fraud": 5012,
+        "legitimate": 261
+      }
+    }
+  }
+}
