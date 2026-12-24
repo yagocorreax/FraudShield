@@ -1,0 +1,38 @@
+{
+  "captured_at_utc": "2026-12-24T18:18:36.241854+00:00",
+  "compose_config": "passed",
+  "services": {
+    "elasticmq": "running",
+    "fluent-bit": "running",
+    "grafana": "running",
+    "kafka": "running",
+    "prometheus": "running",
+    "scoring-worker": "running",
+    "seaweedfs": "running"
+  },
+  "prometheus_target": {
+    "url": "http://scoring-worker:8000/metrics",
+    "health": "up"
+  },
+  "grafana": {
+    "health": "ok",
+    "version": "11.5.0",
+    "dashboard_title": "FraudShield Streaming",
+    "dashboard_uid": "fg86p3w6ieygwd",
+    "panel_count": 10,
+    "login_recovery": "fresh local container; default admin/admin verified"
+  },
+  "worker": {
+    "model_version": "xgboost-v3-tabformer",
+    "review_threshold": 0.5479751229286194,
+    "block_threshold": 0.9739598631858826
+  },
+  "m4_log_smoke": {
+    "run_id": "m8-log-smoke-20261224",
+    "checks": {
+      "direct_ingest_and_normalization": true,
+      "orphan_reconciliation": true,
+      "reconciliation_idempotency": true
+    }
+  }
+}
