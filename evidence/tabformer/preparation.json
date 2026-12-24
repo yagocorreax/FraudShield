@@ -1,0 +1,66 @@
+{
+  "format": "fraudshield-tabformer-preparation-v1",
+  "created_at_utc": "2026-12-24T13:49:19.524516+00:00",
+  "source": "C:\\Users\\Win 11\\OneDrive\\Documentos\\GitHub\\FraudShield\\data\\input\\tabformer\\card_transaction.v1.csv",
+  "source_rows": 24386900,
+  "source_label_column": "Is Fraud?",
+  "label_mapping": {
+    "No": 0,
+    "Yes": 1
+  },
+  "order": [
+    "calendar timestamp",
+    "user_id",
+    "card_id",
+    "merchant_name",
+    "mcc",
+    "amount"
+  ],
+  "split_ranges": {
+    "train": {
+      "first_row": 1,
+      "last_row": 5000000
+    },
+    "validation": {
+      "first_row": 5000001,
+      "last_row": 10000000
+    },
+    "test": {
+      "first_row": 10000001,
+      "last_row": 24386900
+    }
+  },
+  "splits": {
+    "train": {
+      "rows": 5000000,
+      "fraud_rows": 5181,
+      "fraud_rate": 0.0010362,
+      "source_transaction_dt_min": 662800200,
+      "source_transaction_dt_max": 1201961400
+    },
+    "validation": {
+      "rows": 5000000,
+      "fraud_rows": 8480,
+      "fraud_rate": 0.001696,
+      "source_transaction_dt_min": 1201961400,
+      "source_transaction_dt_max": 1314705060
+    },
+    "test": {
+      "rows": 14386900,
+      "fraud_rows": 16096,
+      "fraud_rate": 0.0011187955709708137,
+      "source_transaction_dt_min": 1314705060,
+      "source_transaction_dt_max": 1582934280
+    }
+  },
+  "replay_rows": 14386900,
+  "features_exclude": [
+    "transaction_id",
+    "source_transaction_dt",
+    "isFraud"
+  ],
+  "configuration": {
+    "threads": 4,
+    "memory_limit": "8GB"
+  }
+}
