@@ -93,5 +93,4 @@ garantia de capacidade de produção. Evidências e limitações estão em
 - [x] **M7:** calibração da política na validação e medição no holdout temporal.
 - [x] **M8:** runbook, inventário de evidências e instruções para preservar estado.
 
-M1–M8 encerram o roadmap da prova de conceito local. Isso não significa que
-seja uma implantação de produção ou que o pipeline de logs esteja completo.
+
