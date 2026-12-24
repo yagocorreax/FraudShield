@@ -80,9 +80,6 @@ No replay local integral das 14.386.900 transações de teste, o pipeline
 persistiu 14.386.900 decisões únicas. A execução M6 limitada a 8.000 eventos/s
 mediu throughput de 6.582 decisões/s, p50 de 92,8 s e p95 de 357,3 s. A taxa e
 a latência variam com o tamanho do índice SQLite, estado da máquina e backlog;
-esses números descrevem uma máquina local com um broker e um worker, não uma
-garantia de capacidade de produção. Evidências e limitações estão em
-[`evidence/README.md`](evidence/README.md).
 
 ## Marcos
 
