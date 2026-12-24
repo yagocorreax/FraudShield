@@ -40,6 +40,7 @@ fraudshield-tabformer-prepare = "fraudshield_tabformer_prepare:main"
 fraudshield-tabformer-train = "fraudshield_tabformer_train:main"
 fraudshield-tabformer-evaluate = "fraudshield_tabformer_evaluate:main"
 fraudshield-policy-calibrate = "fraudshield_policy_calibrate:main"
+fraudshield-log-smoke = "fraudshield_log_smoke:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -63,6 +64,7 @@ py-modules = [
     "fraudshield_tabformer_train",
     "fraudshield_tabformer_evaluate",
     "fraudshield_policy_calibrate",
+    "fraudshield_log_smoke",
 ]
 
 [tool.pytest.ini_options]
