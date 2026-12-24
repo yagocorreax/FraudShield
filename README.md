@@ -86,8 +86,8 @@ componente for implementado e validado.
 
 ## Estado atual
 
-A primeira base executável do M1 está disponível. Ela valida contratos de
-eventos e executa, com dados sintéticos, o fluxo de preparação temporal:
+M1 e M2 estão concluídos. A preparação valida contratos de eventos e executa
+o fluxo temporal abaixo, inclusive com dados sintéticos para testes:
 
 ```text
 CSV de transações + CSV de identidade
@@ -100,7 +100,15 @@ CSV de transações + CSV de identidade
 ```
 
 O fluxo sintético está coberto por testes automatizados. O dataset IEEE-CIS
-foi preparado e usado no treinamento M2; os resultados estão em `data/artifacts/m2/validation_metrics.json`. O XGBoost obteve average precision de 0,5761 na validação e 0,5136 no teste final bloqueado. No limiar escolhido na validação (0,7838), a precisão no teste foi 0,6597 e o recall, 0,3992. 
+foi preparado e usado no treinamento M2; os resultados iniciais estão em
+`data/artifacts/m2/validation_metrics.json`. O XGBoost v1 obteve PR-AUC de
+0,5761 na validação e 0,5136 no teste temporal. Uma busca limitada a quatro
+ajustes, usando apenas treino e validação para selecionar o candidato, escolheu
+o XGBoost v2 sem peso extra para fraude: PR-AUC de 0,6247 na validação e 0,5611
+no mesmo teste temporal. A política v2 seleciona o limite de `BLOCK` pelo F1 da
+validação e o de `REVIEW` para os 10% maiores scores da validação. O teste v1
+já era conhecido antes desse experimento; portanto, não representa uma nova
+amostra completamente cega. Os resultados completos estão em `evidence/m2-v2/`.
 
 ## Dados e avaliação
 
@@ -136,15 +144,112 @@ usado no treinamento e na inferência em streaming.
 ## Roadmap
 
 - [x] **M1 - Ambiente e dados:** dataset sintético e IEEE-CIS preparados, com recortes temporais, relatório de qualidade e manifesto.
-- [x] **M2 - Modelo:** baseline e XGBoost treinados; modelo e limiar escolhidos na validação e avaliados uma vez no teste bloqueado. A aceitação do limiar para o negócio ainda depende de uma meta de custo ou capacidade de alertas.
-- [ ] **M3 — Streaming:** executar Kafka, replay, scoring e sink Parquet
-  local com 1.000 eventos, incluindo testes de repetição e reinício.
-- [ ] **M4 — Objetos e pipeline de logs:** integrar SeaweedFS e implementar
-  Fluent Bit, ElasticMQ, worker, retentativas, DLQ e reconciliação.
-- [ ] **M5 — Observabilidade e carga:** consolidar dashboards, consultas e o
-  teste de 50 mil eventos.
+- [x] **M2 - Modelo:** baseline e XGBoost v1/v2 treinados; v2 foi selecionado
+  na validação e comparado com v1 no teste temporal. A política de 10% de
+  alertas é uma referência de demonstração, não uma meta de negócio aprovada.
+- [x] **M3 — Streaming:** validação histórica com 1.001 decisões distintas no
+  Parquet local. O procedimento reproduzível ainda precisa ser documentado em M6.
+- [x] **M4 — Objetos e pipeline de logs:** SeaweedFS, Fluent Bit, ElasticMQ,
+  retentativas, DLQ e reconciliação foram exercitados no histórico do projeto.
+  A reprodução completa e suas evidências ainda precisam ser documentadas em M6.
+- [x] **M5 — Observabilidade e carga:** worker em lotes, Prometheus com target
+  `UP`, dashboard com dados reais e benchmarks de 50 mil e 1 milhão concluídos
+  no ambiente local. Resultados em `evidence/m5/results-2026-12-24.json`.
 - [ ] **M6 — Entrega reproduzível:** finalizar documentação, evidências,
   runbook e rotinas seguras de limpeza.
+
+## Executar e medir M5
+
+Use Python 3.12 e instale as dependências com `python -m pip install -e ".[dev]"`.
+O worker usa o modelo local `data/artifacts/m2/xgboost_v2.joblib` e sua política
+`data/artifacts/m2/xgboost_v2.policy.json`. Gere ambos após preparar os dados:
+
+```powershell
+python -m fraudshield_experiment
+python -m fraudshield_experiment --promote
+python -m fraudshield_model_evaluation
+```
+
+O modelo v1 permanece em `data/artifacts/m2/xgboost.joblib` para comparação.
+Os artefatos em `data/` não são versionados no Git.
+
+```powershell
+python -m pytest -q
+docker compose up -d --build kafka scoring-worker prometheus grafana
+docker compose ps
+Invoke-RestMethod 'http://localhost:9090/api/v1/targets'
+```
+
+No Prometheus, o target `scoring-worker:8000` deve estar `UP`. O dashboard
+`FraudShield Streaming` é provisionado no Grafana em `http://localhost:3000`.
+O Kafka expõe `localhost:9092` para o host e `kafka:29092` para o worker.
+
+Execute primeiro 50 mil eventos. Guarde o `run_id` impresso pelo replay e use-o
+no benchmark. O benchmark só termina quando a contagem única esperada estiver
+persistida; ele grava um JSON em `data/artifacts/m5/`.
+
+```powershell
+python -m fraudshield_replay --events 50000 --run-id m5-50k-001
+python -m fraudshield_benchmark --run-id m5-50k-001 --expected 50000
+```
+
+Depois repita com um `run_id` novo para 1 milhão:
+
+```powershell
+python -m fraudshield_replay --events 1000000 --run-id m5-1m-001
+python -m fraudshield_benchmark --run-id m5-1m-001 --expected 1000000
+```
+
+O replay de 1 milhão percorre o recorte de 50 mil transações vinte vezes,
+acrescentando um número de ciclo ao ID para manter decisões distintas. Isso
+mede a carga do pipeline, não a qualidade estatística do modelo em 1 milhão de
+transações originais. O relatório do replay mede a publicação no Kafka; o
+relatório do benchmark mede as decisões únicas, a taxa do pipeline e a latência
+entre envio e criação da decisão. Para a latência até o commit, consulte o
+histograma `fraudshield_replay_to_decision_seconds` no Prometheus. Registre
+também hardware, CPU e memória dos contêineres durante cada execução, por
+exemplo com `docker stats`.
+
+O sink novo grava lotes em `data/artifacts/m3/decisions_batches/`. O arquivo
+`data/artifacts/m3/decisions.parquet` é o artefato histórico de M3 e não é
+alterado por M5. Não remova o diretório de lotes entre reinícios do worker:
+ele reconstrói os IDs persistidos para evitar duplicatas no Parquet.
+
+### Resultado local de M5 com XGBoost v1
+
+| Carga | Decisões únicas | Duração do pipeline | Taxa do pipeline | p50 / p95 / p99 até a decisão |
+| --- | ---: | ---: | ---: | --- |
+| 50.000 | 50.000 | 34,58 s | 1.446/s | 1,41 / 6,97 / 10,00 s |
+| 1.000.000 | 1.000.000 | 493,58 s | 2.026/s | 5,89 / 6,25 / 9,67 s |
+
+O Prometheus coletou `scoring-worker:8000` com estado `UP` e o Grafana carregou
+dez painéis. Após o teste de 1 milhão, o worker foi reiniciado e dez eventos
+do smoke test foram reenviados: o Parquet continuou com dez IDs únicos para
+aquele `run_id`. Uma amostra de `docker stats` durante a carga maior registrou
+365,3 MiB para o worker e 4,488 GiB para o Kafka, em um Docker Desktop com limite
+de 7,456 GiB. Esses valores são uma amostra, não máximos. A latência da tabela
+termina na criação da decisão; o histograma do Prometheus também inclui a
+gravação Parquet e o commit do offset. Consulte
+[`evidence/m5/results-2026-12-24.json`](evidence/m5/results-2026-12-24.json)
+para parâmetros, contagens e valores exatos. A medição descreve apenas esta
+topologia local de um broker e um worker.
+
+### Resultado local com XGBoost v2
+
+| Carga | Decisões únicas | Duração do pipeline | Taxa do pipeline | p50 / p95 / p99 até a decisão |
+| --- | ---: | ---: | ---: | --- |
+| 50.000 | 50.000 | 41,87 s | 1.194/s | 2,66 / 13,83 / 16,92 s |
+| 1.000.000 | 1.000.000 | 517,27 s | 1.933/s | 6,21 / 6,61 / 9,74 s |
+
+No teste temporal de 50 mil, a PR-AUC subiu de 0,514 (v1) para 0,561 (v2).
+A precisão de `BLOCK` subiu de 66,1% para 72,1% e o recall de 39,9% para 42,6%.
+Fraudes em `APPROVE` caíram de 786 para 680, e transações legítimas em `BLOCK`
+caíram de 420 para 338. O total de alertas (`REVIEW` + `BLOCK`) subiu de 4.813
+para 5.114. No replay de 1 milhão, esses resultados se repetem vinte vezes,
+pois a fonte contém as mesmas 50 mil transações originais. Os números completos
+estão em [`evidence/m2-v2/`](evidence/m2-v2/). A melhora de detecção teve um
+custo de throughput na mesma topologia local; ela não altera a necessidade de
+definir custos e capacidade de revisão para uma política de negócio real.
 
 ---
 
