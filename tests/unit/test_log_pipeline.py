@@ -1,5 +1,3 @@
-import json
-
 from fraudshield_log_pipeline import LogPipeline
 
 
