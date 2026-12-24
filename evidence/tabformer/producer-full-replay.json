@@ -1,0 +1,15 @@
+{
+  "run_id": "tabformer-full-test-20261224",
+  "source": "C:\\Users\\Win 11\\OneDrive\\Documentos\\GitHub\\FraudShield\\data\\prepared\\tabformer\\replay.parquet",
+  "source_sha256": "37a87e2b01daf82dc14250534c3b8aba02ae13f137160db9dcfb2f2835fa0b2b",
+  "source_rows": 14386900,
+  "events_requested": 14386900,
+  "events_delivered": 14386900,
+  "duration_seconds": 398.1724094999954,
+  "producer_events_per_second": 36132.337793234685,
+  "batch_size": 10000,
+  "bootstrap_servers": "localhost:9092",
+  "created_at_utc": "2026-12-24T14:58:27.285168+00:00",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0"
+}
