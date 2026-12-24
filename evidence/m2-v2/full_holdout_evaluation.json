@@ -1,0 +1,70 @@
+{
+  "created_at_utc": "2026-12-24T02:34:02.297150+00:00",
+  "split": {
+    "rows": 440540,
+    "fraud_rows": 16693,
+    "fraud_rate": 0.03789213238298452,
+    "transaction_dt_min": 3093457,
+    "transaction_dt_max": 15811131
+  },
+  "test_used_for_model_or_policy_selection": false,
+  "note": "The v1 test result was already known before the v2 experiment.",
+  "baseline": {
+    "model_version": "xgboost",
+    "review_threshold": 0.5,
+    "block_threshold": 0.784,
+    "pr_auc": 0.46107746962694585,
+    "decisions": {
+      "APPROVE": {
+        "total": 403566,
+        "fraud": 7208,
+        "legitimate": 396358
+      },
+      "REVIEW": {
+        "total": 27403,
+        "fraud": 3425,
+        "legitimate": 23978
+      },
+      "BLOCK": {
+        "total": 9571,
+        "fraud": 6060,
+        "legitimate": 3511
+      }
+    },
+    "block_precision": 0.633162678925922,
+    "block_recall": 0.36302641825915055,
+    "block_f1": 0.4614681693572952,
+    "alert_precision": 0.2565316168118137,
+    "alert_recall": 0.5682022404600731,
+    "alert_f1": 0.35347606536605364
+  },
+  "candidate": {
+    "model_version": "xgboost-v2-unweighted_depth6",
+    "review_threshold": 0.034458525478839874,
+    "block_threshold": 0.18476463854312897,
+    "pr_auc": 0.49748480573487885,
+    "decisions": {
+      "APPROVE": {
+        "total": 399934,
+        "fraud": 6250,
+        "legitimate": 393684
+      },
+      "REVIEW": {
+        "total": 31224,
+        "fraud": 4109,
+        "legitimate": 27115
+      },
+      "BLOCK": {
+        "total": 9382,
+        "fraud": 6334,
+        "legitimate": 3048
+      }
+    },
+    "block_precision": 0.6751225751438925,
+    "block_recall": 0.37944048403522435,
+    "block_f1": 0.4858293384467881,
+    "alert_precision": 0.257178742057824,
+    "alert_recall": 0.6255915653267837,
+    "alert_f1": 0.3645089792142969
+  }
+}
