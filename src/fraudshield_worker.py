@@ -80,7 +80,7 @@ class KafkaScoringWorker:
         sink_directory: Path,
         *,
         metrics_port: int = 8000,
-        batch_size: int = 250,
+        batch_size: int = 1000,
     ) -> None:
         self.consumer = Consumer(
             {
@@ -191,7 +191,7 @@ def main() -> None:
         "--sink-dir", type=Path, default=Path("data/artifacts/m3/decisions_batches")
     )
     parser.add_argument("--metrics-port", type=int, default=8000)
-    parser.add_argument("--batch-size", type=int, default=250)
+    parser.add_argument("--batch-size", type=int, default=1000)
     args = parser.parse_args()
     if args.batch_size < 1:
         parser.error("--batch-size must be positive")
