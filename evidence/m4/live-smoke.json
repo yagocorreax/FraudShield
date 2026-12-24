@@ -1,0 +1,17 @@
+{
+  "created_at_utc": "2026-12-24T18:14:07.986110+00:00",
+  "run_id": "m8-log-smoke-20261224",
+  "bucket": "fraudshield-logs",
+  "raw_prefix": "logs/raw/m8-smoke/m8-log-smoke-20261224/",
+  "checks": {
+    "direct_ingest_and_normalization": true,
+    "orphan_reconciliation": true,
+    "reconciliation_idempotency": true
+  },
+  "objects_left_in_local_store": [
+    "logs/raw/m8-smoke/m8-log-smoke-20261224/direct.jsonl",
+    "logs/curated/a7f81b8a46254435cd8b3dffe08edd3406ce4d6f4b931df2dc30c0c0d9d83464.jsonl",
+    "logs/raw/m8-smoke/m8-log-smoke-20261224/orphan.jsonl",
+    "logs/curated/058fedc6706b6f0ca1c3e61793e6598d0382e4ec4b54bfc2b6ed1cefb914517b.jsonl"
+  ]
+}
