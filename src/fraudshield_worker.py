@@ -34,7 +34,8 @@ class PartitionedParquetDecisionSink:
         self._index = sqlite3.connect(self.index_path, timeout=60)
         self._index.execute("PRAGMA journal_mode=WAL")
         self._index.execute("PRAGMA synchronous=FULL")
-        self._index.execute("PRAGMA cache_size=-65536")
+        # Keep a larger slice of the growing idempotency index hot in memory.
+        self._index.execute("PRAGMA cache_size=-262144")
         self._index.execute(
             "CREATE TABLE IF NOT EXISTS decision_ids "
             "(decision_id TEXT PRIMARY KEY, part_name TEXT NOT NULL) WITHOUT ROWID"
@@ -151,7 +152,9 @@ class PartitionedParquetDecisionSink:
 
 EVENTS_PROCESSED = Counter("fraudshield_events_processed_total", "Committed transaction events")
 EVENTS_FAILED = Counter("fraudshield_events_failed_total", "Failed transaction batches")
-EVENT_LATENCY = Histogram("fraudshield_event_processing_seconds", "Time from poll to commit")
+EVENT_LATENCY = Histogram(
+    "fraudshield_event_processing_seconds", "Batch processing time from poll to commit"
+)
 REPLAY_LATENCY = Histogram(
     "fraudshield_replay_to_decision_seconds", "Time from replay publication to commit"
 )
@@ -245,12 +248,16 @@ class KafkaScoringWorker:
             committed_at = datetime.now(UTC)
             EVENTS_PROCESSED.inc(len(messages))
             BATCH_SIZE.observe(len(messages))
+            EVENT_LATENCY.observe(elapsed)
+            decision_counts: dict[str, int] = {}
             for event, payload in scored:
-                EVENT_LATENCY.observe(elapsed)
                 REPLAY_LATENCY.observe(
                     max(0.0, (committed_at - event.replay_sent_at).total_seconds())
                 )
-                DECISIONS.labels(decision=payload["decision"]).inc()
+                decision = payload["decision"]
+                decision_counts[decision] = decision_counts.get(decision, 0) + 1
+            for decision, count in decision_counts.items():
+                DECISIONS.labels(decision=decision).inc(count)
             self._update_backlog(messages)
             return len(messages)
         except Exception:
