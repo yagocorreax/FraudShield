@@ -1,0 +1,7 @@
+{
+  "model_version": "xgboost-v3-tabformer",
+  "feature_schema_hash": "99350786e92dde76d72e94c5ba876b29029a243a3f1dfefb73ed446eade137a0",
+  "review_threshold": 0.27628910541534424,
+  "block_threshold": 0.9772551655769348,
+  "policy_selection_split": "validation"
+}
