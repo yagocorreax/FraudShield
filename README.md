@@ -257,6 +257,7 @@ topologia local de um broker e um worker.
 | Carga | Decisões únicas | Duração do pipeline | Taxa do pipeline | p50 / p95 / p99 até a decisão |
 | --- | ---: | ---: | ---: | --- |
 | 50.000 | 50.000 | 41,87 s | 1.194/s | 2,66 / 13,83 / 16,92 s |
+| 440.540 sem repetição | 440.540 | 271,29 s | 1.624/s | 7,12 / 7,77 / 17,08 s |
 | 1.000.000 | 1.000.000 | 517,27 s | 1.933/s | 6,21 / 6,61 / 9,74 s |
 
 No teste temporal de 50 mil, a PR-AUC subiu de 0,514 (v1) para 0,561 (v2).
@@ -267,7 +268,16 @@ para 5.114. No replay de 1 milhão, esses resultados se repetem vinte vezes,
 pois a fonte contém as mesmas 50 mil transações originais. Os números completos
 estão em [`evidence/m2-v2/`](evidence/m2-v2/). A melhora de detecção teve um
 custo de throughput na mesma topologia local; ela não altera a necessidade de
-definir custos e capacidade de revisão para uma política de negócio real.
+definir custos e capacidade de revisão para uma política de negócio real. O
+replay de 440.540 eventos usou cada transação disponível fora de treino e
+validação apenas uma vez; seus IDs de decisão e transação foram todos únicos.
+Nesse teste temporal ampliado, a PR-AUC foi 0,461 na v1 e 0,497 na v2. As
+fraudes em `APPROVE` caíram de 7.208 para 6.250, e transações legítimas em
+`BLOCK` caíram de 3.511 para 3.048. A PR-AUC de ambas as versões foi menor no
+período ampliado do que nas primeiras 50 mil transações, sinal de que a
+avaliação curta não representava todo o período. Consulte
+[`evidence/m5/unique-440540-2026-12-24.json`](evidence/m5/unique-440540-2026-12-24.json)
+e [`evidence/m2-v2/full_holdout_evaluation.json`](evidence/m2-v2/full_holdout_evaluation.json).
 
 ---
 
