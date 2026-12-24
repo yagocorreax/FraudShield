@@ -81,6 +81,11 @@ persistiu 14.386.900 decisões únicas. A execução M6 limitada a 8.000 eventos
 mediu throughput de 6.582 decisões/s, p50 de 92,8 s e p95 de 357,3 s. A taxa e
 a latência variam com o tamanho do índice SQLite, estado da máquina e backlog.
 
+O XGBoost v3 teve PR-AUC de 0,6599 na validação e 0,4828 no teste temporal.
+Com a política M7, `BLOCK` teve precision/recall de 95,1%/59,1% na validação
+e 90,6%/44,7% no teste. Considerando `REVIEW` + `BLOCK` como alertas, a
+precision/recall foi 6,37%/75,1% na validação e 3,08%/57,8% no teste.
+
 ## Marcos
 
 - [x] **M1–M2:** preparação temporal do TabFormer, treino XGBoost e avaliação.
