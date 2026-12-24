@@ -4,14 +4,11 @@
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![Kafka](https://img.shields.io/badge/Apache%20Kafka-KRaft-231F20?logo=apachekafka&logoColor=white)
 
-FraudShield é uma prova de conceito local para detecção de fraude em
-transações. O fluxo combina preparação de dados, treinamento e avaliação
+FraudShield é uma plataforma para detecção de fraudes em
+transações via streaming combinada ao componente de logs usa ideias de auditoria e observabilidade inspirada à
+plataforma Alexandria, do Nubank. O fluxo combina preparação de dados, treinamento e avaliação
 temporal de um modelo XGBoost, replay em Kafka, decisão em lote, persistência
 idempotente e observabilidade com Prometheus e Grafana.
-
-O componente de logs usa ideias de auditoria e observabilidade associadas à
-plataforma Alexandria, do Nubank. É uma integração local parcial; o projeto não
-implementa nem reproduz a plataforma Alexandria.
 
 ## Dataset e modelo atuais
 
